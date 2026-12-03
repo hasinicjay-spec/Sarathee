@@ -9,6 +9,7 @@ import { createMysqlProduction } from "./production.js";
 import { createMysqlSales } from "./sales.js";
 import { createMysqlPayroll } from "./payroll.js";
 import { createMysqlOwner } from "./owner.js";
+import { createMysqlPos } from "./pos.js";
 
 const port = Number(process.env.PORT || 3000);
 const pool = mysql.createPool({
@@ -34,6 +35,7 @@ const production = createMysqlProduction(pool);
 const sales = createMysqlSales(pool);
 const payroll = createMysqlPayroll(pool);
 const owner = createMysqlOwner(pool);
+const pos = createMysqlPos(pool);
 const app = createApp({
 	query,
 	store,
@@ -42,6 +44,7 @@ const app = createApp({
 	sales,
 	payroll,
 	owner,
+	pos,
 	cronToken: process.env.CRON_TOKEN || "",
 	textitKey: process.env.TEXTIT_API_KEY || "",
 });
@@ -55,6 +58,7 @@ app.listen(port, "0.0.0.0", () => {
 		sales.ensure(),
 		payroll.ensure(),
 		owner.ensure(),
+		pos.ensure(),
 	]).catch((error) => {
 		console.error(JSON.stringify({ event: "schema", code: error && error.code ? error.code : "unavailable" }));
 	});

@@ -35,6 +35,8 @@ A wholesale seller can sell 6 of the shop's jeans on credit at LKR 2,700, collec
 
 Checked on the temporary site. `FR-1` stayed 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows, before and after. New receipt `FR-3` is `ROLL-60-MAKE` and `ROLL-40-MAKE` at LKR 660 per yard. Work order `WO-1`, finished batch `FG-WO-1`, holds the trace for both roll ids. Factory on hand of that batch is 8, Wholesale Shop 1 is 12, and transit is 0. Repeating the 2-jean receipt did not post again.
 
+A retail cashier can sell one jean by barcode at the Retail Shop. Cash tender above the price returns change, with one stock issue and one cash posting. Two tills cannot both take the last retail unit. That stock is a separate retail batch, so the wholesale shop's 7 jeans stay put.
+
 A director can open the owner screen. It reads posted sales, the cash ledger, debtors, reorder levels, and unfinished work orders. A retail clerk cannot open it. On the live site the shop sold 5 jeans for LKR 13,500, the LKR 10,000 cash matches, Wholesale Buyer owes LKR 3,500, no style is under a reorder level, and no work order is unfinished.
 
 Payroll uses the rates checked on 3 December 2026. Employee EPF is 8% of gross. Employer EPF 12% and ETF 3% are not deducted from net pay. APIT stays in preview and a post that asks to use it is refused. A 22:00 to 06:00 punch in Asia/Colombo is one shift, and a repeated punch is ignored. The preparer cannot approve their own run. Labour of LKR 2,000 already inside the jeans is paid without changing that stock.
