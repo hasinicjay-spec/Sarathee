@@ -46,11 +46,13 @@ def ensure_site():
 	_ensure_demo_users()
 	from sarathee_erp.catalog import ensure_catalog
 	from sarathee_erp.manufacturing import ensure_production
+	from sarathee_erp.payroll import ensure_payroll
 	from sarathee_erp.selling import ensure_sales
 
 	ensure_catalog()
 	ensure_production()
 	ensure_sales()
+	ensure_payroll()
 	frappe.db.commit()
 
 

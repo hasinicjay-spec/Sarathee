@@ -1,5 +1,75 @@
 # Sarathee Denim ERP — progress
 
+## Phase 5 — payroll, books, and opening imports
+
+Phase 5 is on branch `cursor/phase5-payroll-finance-3df1`. It starts from the phase 4 head, after the LKR 2,700 return credit is allocated to the sales invoice. It does not add commits to the phase 1, phase 2, phase 3, or phase 4 branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy. The acceptance stock and the LKR 3,500 / 13,500 / 8,100 figures are unchanged. After that allocation, the invoice outstanding is LKR 3,500 and the credit note outstanding is LKR 0.
+
+### What works
+
+Native documents: Employee, Attendance, Leave Application, Salary Slip, Payroll Entry, Journal Entry, Payment Entry, and Asset. A second approval of the same payroll run returns the posted result and does not add ledger rows.
+
+Attendance in Asia/Colombo:
+
+- A punch from 22:00 to 06:00 is one attendance on the start date, eight hours, not two days. A duplicate punch is ignored.
+- A missed punch blocks payroll until a different user approves the correction.
+- A day worked at another branch is stored against that branch.
+- A shared-device punch can be posted by someone who cannot open payroll.
+- A CSV import with a duplicate employee and date posts nothing and reports the duplicate.
+
+Pay:
+
+- The preparer cannot approve their own run. A second person approves. The run posts once.
+- The employee sees only their own attendance and can download their own payslip. The download checks permission again on the server.
+- A branch manager sees team attendance and cannot download a payslip.
+- A user administrator cannot download pay. A separate payroll role is required.
+- Suspending a user turns the login off. The next sign-in is refused. Older documents stay.
+- Factory labour already in the jeans (source id on the production release, LKR 2,000) is paid by debiting Conversion Labour and crediting Sarathee Bank. There is no second stock ledger row. The release still stores labour cost LKR 2,000. Net of the manufacture credit and this debit, that labour stays LKR 2,000 inside the jeans.
+- On a gross of LKR 100,000 the posted slip stores employee EPF LKR 8,000 and net pay LKR 92,000. Employer EPF LKR 12,000 and ETF LKR 3,000 are employer cost, not deductions from net pay.
+
+Statutory rules, checked on 3 December 2026. A rule posts only when its status is Active. Preview rules are refused.
+
+| Rule | Rate | Status | Source |
+| --- | --- | --- | --- |
+| Employee EPF | 8% of monthly earnings, deducted from pay | Active | https://epf.lk/?page_id=811 |
+| Employer EPF | 12% of monthly earnings, employer cost | Active | https://www.cbsl.gov.lk/en/employees-provident-fund |
+| ETF | 3% of monthly earnings, employer cost, not deducted | Active | https://etfb.lk/employers-faq/ |
+| APIT | 2025/2026 Table 01 was read. Example in preview: LKR 200,000 of monthly profits gives LKR 3,000. | Preview | https://www.ird.gov.lk/en/publications/APIT_Tax_Tables/2025-2026/Table%20-%201/02.%20APIT_2526_Table_01_Text.pdf |
+
+APIT stays in preview. The IRD index says the 2025/2026 tables apply to later years unless replaced (https://www.ird.gov.lk/en/publications/APIT_Tax_Tables/2025-2026/Index/01.%20APIT_2526_Index.pdf). The IRD APIT page also lists Inland Revenue (Amendment) Act No. 11 of 2026, certified 3 June 2026. That act was not read, so it is not confirmed that Table 01 is unchanged for a December 2026 pay period. Posting refuses a preview rule.
+
+Books, without rewriting the posted sales:
+
+- Petty cash needs a different approver.
+- An unbalanced journal is rejected. A posted journal reverses only with a reason, and the original stays submitted.
+- Bank reconciliation matches the LKR 10,000 collection.
+- A locked January 2026 period rejects a sales invoice dated 15 January 2026.
+- The trial balance debit equals the credit.
+- Customer ageing includes the LKR 3,500 invoice and names that invoice.
+- Sales by branch, stock valuation, and the owner screen are on `/sarathee`. The owner screen reads posted sales by shop, whether a collection was matched, who owes money, styles under the reorder level, and work orders that are not finished. A cashier can open the panel. The server refuses the books.
+- A sewing-machine Asset is stored at a gross purchase amount of LKR 50,000.
+
+Opening imports run against a company name other than Sarathee Denim, so the acceptance company is not posted into. CSV templates cover products, barcodes, rolls, opening stock, customers, suppliers, employees, outstanding invoices, and opening balances. Preview reports a duplicate customer code and posts nothing. An import of two new codes creates both customers, and a second import of the first code is rejected.
+
+### Commands
+
+```bash
+docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
+```
+
+### Test results
+
+```
+Ran 25 tests in 76.978s
+
+OK
+```
+
+Phase 1 has 5 tests, phase 2 has 9, phase 3 has 2, phase 4 has 5, and phase 5 adds 4.
+
+### Not in this slice
+
+A live deploy. APIT is not activated. The owner panel is visible to a cashier; the data is refused on the server. The camera button was not tried on a physical camera.
+
 ## Phase 4 — sales, POS, and SMS
 
 Phase 4 is on branch `cursor/phase4-sales-pos-3df1`. It starts from the phase 3 head and does not add commits to the phase 1, phase 2, or phase 3 branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy. `TEXTIT_API_KEY` is read from the server environment and is not stored in git. Tests use a fake SMS provider.

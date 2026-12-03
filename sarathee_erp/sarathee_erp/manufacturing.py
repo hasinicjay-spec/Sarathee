@@ -269,9 +269,9 @@ def outsource_job(
 	def post():
 		ensure_production()
 		sub = _warehouse("Subcontractor")
-		_move(item_code, batch_no, warehouse, sub, sent_qty, "Material Transfer", seconds=0)
+		_move(item_code, batch_no, warehouse, sub, sent_qty, "Material Transfer", seconds=2)
 		if flt(returned_qty):
-			_move(item_code, batch_no, sub, warehouse, returned_qty, "Material Transfer", seconds=1)
+			_move(item_code, batch_no, sub, warehouse, returned_qty, "Material Transfer", seconds=3)
 		time.sleep(1.2)
 		invoice = frappe.get_doc(
 			{

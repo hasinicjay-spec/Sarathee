@@ -21,7 +21,34 @@ from sarathee_erp.inventory import review_count as _review_count
 from sarathee_erp.inventory import set_reorder_level as _set_reorder_level
 from sarathee_erp.inventory import stock_card as _stock_card
 from sarathee_erp.inventory import stock_position as _stock_position
+from sarathee_erp.finance import approve_petty_cash as _approve_petty_cash
+from sarathee_erp.finance import customer_ageing as _customer_ageing
+from sarathee_erp.finance import lock_period as _lock_period
+from sarathee_erp.finance import match_bank as _match_bank
+from sarathee_erp.finance import owner_screen as _owner_screen
+from sarathee_erp.finance import post_journal as _post_journal
+from sarathee_erp.finance import request_petty_cash as _request_petty_cash
+from sarathee_erp.finance import reverse_journal as _reverse_journal
+from sarathee_erp.finance import sales_by_branch as _sales_by_branch
+from sarathee_erp.finance import stock_valuation as _stock_valuation
+from sarathee_erp.finance import trial_balance as _trial_balance
 from sarathee_erp.manufacturing import bundle_ticket as _bundle_ticket
+from sarathee_erp.opening import csv_template as _csv_template
+from sarathee_erp.opening import import_customers as _import_customers
+from sarathee_erp.opening import preview_import as _preview_import
+from sarathee_erp.payroll import approve_payroll as _approve_payroll
+from sarathee_erp.payroll import close_overnight_shift as _close_overnight_shift
+from sarathee_erp.payroll import correct_missed_punch as _correct_missed_punch
+from sarathee_erp.payroll import download_payslip as _download_payslip
+from sarathee_erp.payroll import import_attendance_csv as _import_attendance_csv
+from sarathee_erp.payroll import mark_open_punch as _mark_open_punch
+from sarathee_erp.payroll import my_attendance as _my_attendance
+from sarathee_erp.payroll import pay_absorbed_labour as _pay_absorbed_labour
+from sarathee_erp.payroll import prepare_payroll as _prepare_payroll
+from sarathee_erp.payroll import preview_apit as _preview_apit
+from sarathee_erp.payroll import punch as _punch
+from sarathee_erp.payroll import suspend_user as _suspend_user
+from sarathee_erp.payroll import team_attendance as _team_attendance
 from sarathee_erp.manufacturing import cost_preview as _cost_preview
 from sarathee_erp.manufacturing import my_job_cards as _my_job_cards
 from sarathee_erp.manufacturing import outsource_job as _outsource_job
@@ -446,3 +473,138 @@ def deliver_sms(message_name):
 @frappe.whitelist()
 def remind_payment(sales_invoice):
 	return _remind_payment(sales_invoice)
+
+
+@frappe.whitelist()
+def punch(employee, log_time, branch=None, device=False):
+	return _punch(employee, log_time, branch, device)
+
+
+@frappe.whitelist()
+def close_overnight_shift(employee, start, end, branch=None):
+	return _close_overnight_shift(employee, start, end, branch)
+
+
+@frappe.whitelist()
+def correct_missed_punch(employee, attendance_date, out_time, approver_note=None):
+	return _correct_missed_punch(employee, attendance_date, out_time, approver_note)
+
+
+@frappe.whitelist()
+def mark_open_punch(employee, attendance_date):
+	return _mark_open_punch(employee, attendance_date)
+
+
+@frappe.whitelist()
+def import_attendance_csv(content):
+	return _import_attendance_csv(content)
+
+
+@frappe.whitelist()
+def prepare_payroll(idempotency_key, employee, gross, attendance_date=None):
+	return _prepare_payroll(idempotency_key, employee, gross, attendance_date)
+
+
+@frappe.whitelist()
+def approve_payroll(idempotency_key, payroll_run):
+	return _approve_payroll(idempotency_key, payroll_run)
+
+
+@frappe.whitelist()
+def pay_absorbed_labour(idempotency_key, labour_source_id):
+	return _pay_absorbed_labour(idempotency_key, labour_source_id)
+
+
+@frappe.whitelist()
+def preview_apit(monthly_profits):
+	return _preview_apit(monthly_profits)
+
+
+@frappe.whitelist()
+def download_payslip(salary_slip):
+	return _download_payslip(salary_slip)
+
+
+@frappe.whitelist()
+def my_attendance():
+	return _my_attendance()
+
+
+@frappe.whitelist()
+def team_attendance(branch):
+	return _team_attendance(branch)
+
+
+@frappe.whitelist()
+def suspend_user(email):
+	return _suspend_user(email)
+
+
+@frappe.whitelist()
+def request_petty_cash(idempotency_key, amount, expense_account):
+	return _request_petty_cash(idempotency_key, amount, expense_account)
+
+
+@frappe.whitelist()
+def approve_petty_cash(name):
+	return _approve_petty_cash(name)
+
+
+@frappe.whitelist()
+def post_journal(accounts, remark):
+	return _post_journal(accounts, remark)
+
+
+@frappe.whitelist()
+def reverse_journal(name, reason):
+	return _reverse_journal(name, reason)
+
+
+@frappe.whitelist()
+def match_bank(payment_entry, statement_amount):
+	return _match_bank(payment_entry, statement_amount)
+
+
+@frappe.whitelist()
+def lock_period(start_date, end_date):
+	return _lock_period(start_date, end_date)
+
+
+@frappe.whitelist()
+def trial_balance():
+	return _trial_balance()
+
+
+@frappe.whitelist()
+def customer_ageing():
+	return _customer_ageing()
+
+
+@frappe.whitelist()
+def sales_by_branch():
+	return _sales_by_branch()
+
+
+@frappe.whitelist()
+def stock_valuation():
+	return _stock_valuation()
+
+
+@frappe.whitelist()
+def owner_screen():
+	return _owner_screen()
+
+
+@frappe.whitelist()
+def csv_template(kind):
+	return _csv_template(kind)
+
+
+@frappe.whitelist()
+def preview_import(kind, content, company):
+	return _preview_import(kind, content, company)
+
+
+@frappe.whitelist()
+def import_customers(content, company):
+	return _import_customers(content, company)

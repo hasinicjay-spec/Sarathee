@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { Button, FormControl } from "frappe-ui";
+import OwnerPanel from "./OwnerPanel.vue";
 import Phase2Panels from "./Phase2Panels.vue";
 import PosPanel from "./PosPanel.vue";
 import ProductionPanel from "./ProductionPanel.vue";
@@ -31,7 +32,7 @@ const rolls = ref([
 ]);
 const idempotencyKey = ref(crypto.randomUUID());
 const result = ref<ReceiptResult | null>(null);
-const screen = ref<"receive" | "lookup" | "transfer" | "purchase" | "production" | "pos" | "wholesale">("receive");
+const screen = ref<"receive" | "lookup" | "transfer" | "purchase" | "production" | "pos" | "wholesale" | "owner">("receive");
 useDraft("sarathee-receive-draft", rolls);
 useDraft("sarathee-screen", screen);
 
@@ -163,7 +164,7 @@ function money(value: number) {
 
       <div v-else>
         <nav class="mb-4 flex flex-wrap gap-2">
-          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase', 'production', 'pos', 'wholesale'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
+          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase', 'production', 'pos', 'wholesale', 'owner'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
             {{ item }}
           </button>
         </nav>
@@ -235,6 +236,11 @@ function money(value: number) {
         :warehouses="session.warehouses || []"
         :can-manufacture="Boolean(session.can_manufacture)"
         :can-operate="Boolean(session.can_operate)"
+      />
+      <OwnerPanel
+        v-else-if="screen === 'owner'"
+        :warehouse="warehouse"
+        :warehouses="session.warehouses || []"
       />
       <PosPanel
         v-else-if="screen === 'pos'"

@@ -25,6 +25,7 @@ doc_events = {
 has_permission = {
 	"Sales Invoice": "sarathee_erp.selling.invoice_has_permission",
 	"Sales Ticket": "sarathee_erp.selling.ticket_has_permission",
+	"Salary Slip": "sarathee_erp.payroll.salary_slip_has_permission",
 }
 # A second Company record is the supported path for another legal entity.
 # Intercompany journals are not implemented.

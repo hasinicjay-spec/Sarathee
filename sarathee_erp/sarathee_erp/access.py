@@ -18,6 +18,8 @@ def require_user():
 	user = frappe.session.user
 	if not user or user == "Guest":
 		frappe.throw(_("Sign in to continue."), frappe.PermissionError)
+	if user != "Administrator" and not frappe.db.get_value("User", user, "enabled"):
+		frappe.throw(_("This login is suspended."), frappe.PermissionError)
 	return user
 
 
