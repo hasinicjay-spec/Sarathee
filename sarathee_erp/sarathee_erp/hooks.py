@@ -19,7 +19,6 @@ doc_events = {
 
 # Later phases extend this app without a second stock or general ledger.
 # Phase 2: item variants and barcodes on Item and Batch.
-# Phase 3: Purchase Order and import charges before receipt.
-# Phase 4: Stock Entry transfers between the five warehouses.
+# Phase 3: BOM, Work Order, Job Card, and manufacturing Stock Entry.
 # A second Company record is the supported path for another legal entity.
 # Intercompany journals are not implemented.

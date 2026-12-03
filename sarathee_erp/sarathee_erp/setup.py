@@ -45,8 +45,10 @@ def ensure_site():
 	_ensure_settings()
 	_ensure_demo_users()
 	from sarathee_erp.catalog import ensure_catalog
+	from sarathee_erp.manufacturing import ensure_production
 
 	ensure_catalog()
+	ensure_production()
 	frappe.db.commit()
 
 
@@ -353,6 +355,9 @@ def _ensure_demo_users():
 	_ensure_user("users@sarathee.local", "Ravi", ["User Administrator"], [])
 	_ensure_user("purchasing@sarathee.local", "Nadee", ["Purchasing Officer"], all_warehouses)
 	_ensure_user("clerk@sarathee.local", "Kasun", ["Stock Clerk"], [retail])
+	factory = warehouse_for("Garment Factory")
+	_ensure_user("supervisor@sarathee.local", "Malik", ["Production Supervisor"], [factory])
+	_ensure_user("operator@sarathee.local", "Saman", ["Operator"], [factory])
 
 
 def ensure_user(email, first_name, roles, warehouses, password=DEV_PASSWORD):

@@ -485,6 +485,8 @@ def session_context():
 		"full_name": frappe.utils.get_fullname(user),
 		"roles": roles,
 		"can_receive": bool(set(roles).intersection(RECEIPT_ROLES) and details),
+		"can_manufacture": "Production Supervisor" in roles and bool(details),
+		"can_operate": "Operator" in roles,
 		"company": company,
 		"currency": CURRENCY,
 		"country": "Sri Lanka",

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { Button, FormControl } from "frappe-ui";
 import Phase2Panels from "./Phase2Panels.vue";
+import ProductionPanel from "./ProductionPanel.vue";
 import {
   api,
   signIn,
@@ -28,7 +29,7 @@ const rolls = ref([
 ]);
 const idempotencyKey = ref(crypto.randomUUID());
 const result = ref<ReceiptResult | null>(null);
-const screen = ref<"receive" | "lookup" | "transfer" | "purchase">("receive");
+const screen = ref<"receive" | "lookup" | "transfer" | "purchase" | "production">("receive");
 useDraft("sarathee-receive-draft", rolls);
 useDraft("sarathee-screen", screen);
 
@@ -160,7 +161,7 @@ function money(value: number) {
 
       <div v-else>
         <nav class="mb-4 flex flex-wrap gap-2">
-          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
+          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase', 'production'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
             {{ item }}
           </button>
         </nav>
@@ -225,6 +226,14 @@ function money(value: number) {
           </div>
         </aside>
       </section>
+      <ProductionPanel
+        v-else-if="screen === 'production'"
+        :user="session.user || ''"
+        :warehouse="warehouse"
+        :warehouses="session.warehouses || []"
+        :can-manufacture="Boolean(session.can_manufacture)"
+        :can-operate="Boolean(session.can_operate)"
+      />
       <Phase2Panels
         v-else
         :screen="screen"

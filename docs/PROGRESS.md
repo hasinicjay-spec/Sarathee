@@ -1,5 +1,51 @@
 # Sarathee Denim ERP — progress
 
+## Phase 3 — manufacturing
+
+Phase 3 is on branch `cursor/phase3-manufacturing-3df1`. It starts from the phase 2 head, including the approved manual landed-cost split, and does not add commits to `cursor/phase2-stock-purchasing-3df1` or `cursor/phase1-fabric-receipt-3df1`. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy.
+
+### What works
+
+Native documents only: BOM, Routing, Work Order, Job Card, and a manufacturing Stock Entry, plus the phase 2 transfer Stock Entry. One stock ledger and one general ledger. A second submit of the same release key returns the original work order and does not add ledger rows.
+
+The acceptance run uses the phase 1 rolls, 60 yards and 40 yards, landed at LKR 660 per yard:
+
+- Consume 30 yards from the first roll and 10 from the second.
+- Add LKR 6,000 conversion, kept separate as labour LKR 2,000, piece rate LKR 1,000, subcontract LKR 2,000, and overhead LKR 1,000. Labour is stored with source id `LAB-001` so a later payroll link can see it was already costed. Payroll is not built.
+- Produce 20 jeans. Finished stock value is LKR 32,400, which is LKR 1,620 each. Material is LKR 26,400.
+- The rolls have 30 yards and 30 yards left. Work-in-progress quantity and value for those rolls are zero. The four conversion accounts are credited once, for LKR 2,000, LKR 1,000, LKR 2,000, and LKR 1,000.
+- Transfer 12 jeans to Wholesale Shop 1 with the existing transfer. Receive 10, then 2. The factory batch holds 8, the shop holds 12, transit is zero, and the batch is still worth LKR 32,400. Repeating the last receipt does not add a stock or ledger posting.
+- From the finished batch, the trace returns the work order and both roll ids. From the first roll, it returns the work order and the finished batch.
+
+Also covered, each with a stock or ledger figure:
+
+- Versioned BOM, size ratio, cutting plan (10 and 10), the Jean Making route, workstations, and six submitted job cards. A further BOM version does not create a stock entry. The bundle ticket carries the style, size, quantity, and a Code 128 symbol.
+- Operation log for sewing with actual usage, remnant, shrinkage, defects, seconds, scrap, rework, and a partial quantity. Seconds and scrap are stock items with `is_sales_item` off, received at zero value. Sellable jean quantity does not change.
+- Outsourced washing: 8 pieces sent, 6 returned, 2 outstanding at the subcontractor. The subcontract fee of LKR 1,500 is one Purchase Invoice debit. A second submit does not post it again.
+- Machine maintenance stores the machine, the next due date, downtime, and the assigned operator. Jean quantity is unchanged.
+- Staff production screen at `/sarathee`: style and quantities by size and colour, material check, roll and shade lot, the operation list, cost preview, and release. The current location stays in the header. Each signed-in user's draft is kept in the browser across a refresh.
+- A production supervisor assigned to the factory can release. An operator sees the job cards assigned to them and cannot release or approve. A retail clerk cannot manufacture. Guests are denied.
+
+### Commands
+
+```bash
+docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
+```
+
+### Test results
+
+```
+Ran 16 tests in 22.623s
+
+OK
+```
+
+Phase 1's five tests and phase 2's nine tests still pass. Phase 3 adds two tests: the jean acceptance (stock, cost, transfer, trace, permissions, seconds, scrap, and maintenance) and the outsource fee.
+
+### Not in this slice
+
+POS, wholesale billing, SMS, payroll, reports, and a live deploy. The camera scanner is present from phase 2 and was not exercised against a physical camera. A recorded partial quantity does not leave the acceptance work order half-open; that order is completed so the 20 jeans and the zero WIP balance can post. Intercompany posting is still not built.
+
 ## Phase 2 — stock, barcodes, purchasing, imports
 
 Phase 2 is on branch `cursor/phase2-stock-purchasing-3df1`. It starts from the phase 1 commit and does not add commits to `cursor/phase1-fabric-receipt-3df1`. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy.

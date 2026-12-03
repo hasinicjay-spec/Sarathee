@@ -9,6 +9,8 @@ export type SessionContext = {
   user?: string;
   full_name?: string;
   can_receive?: boolean;
+  can_manufacture?: boolean;
+  can_operate?: boolean;
   company?: string;
   currency?: string;
   country?: string;
