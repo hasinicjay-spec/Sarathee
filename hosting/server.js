@@ -5,6 +5,7 @@ import { SEED_USERS } from "./receipt.js";
 import { createMysqlStore, seedUsers } from "./receipt-store.js";
 import { ensureJobs } from "./queue.js";
 import { createMysqlStock } from "./stock.js";
+import { createMysqlProduction } from "./production.js";
 
 const port = Number(process.env.PORT || 3000);
 const pool = mysql.createPool({
@@ -26,10 +27,12 @@ async function query(sql, params = []) {
 
 const store = createMysqlStore(pool);
 const stock = createMysqlStock(pool);
+const production = createMysqlProduction(pool);
 const app = createApp({
 	query,
 	store,
 	stock,
+	production,
 	cronToken: process.env.CRON_TOKEN || "",
 	textitKey: process.env.TEXTIT_API_KEY || "",
 });
@@ -39,6 +42,7 @@ app.listen(port, "0.0.0.0", () => {
 		ensureJobs(query),
 		store.ensure().then(() => seedUsers(store, SEED_USERS)),
 		stock.ensure(),
+		production.ensure(),
 	]).catch((error) => {
 		console.error(JSON.stringify({ event: "schema", code: error && error.code ? error.code : "unavailable" }));
 	});

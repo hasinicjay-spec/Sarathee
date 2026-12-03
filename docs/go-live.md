@@ -29,6 +29,8 @@ A variant needs a unique SKU and a unique barcode. Lookup by that barcode return
 
 `factory@sarathee.local` is assigned to Garment Factory. `wholesale@sarathee.local` is assigned to Wholesale Shop 1. They use the same development password as the retail clerk.
 
+A supervisor can turn a new 60-yard roll and a new 40-yard roll into 20 jeans. Consuming 30 and 10 yards plus LKR 6,000 conversion leaves 30 yards on each roll, finished stock of LKR 32,400 (LKR 1,620 each), and no WIP. Twelve of those jeans can move to Wholesale Shop 1 in receipts of 10 and 2. The factory then holds 8 and the shop holds 12. `FR-1` is not one of those rolls.
+
 Checked after this deploy. `FR-1` is still 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows. A separate factory receipt put 20 yards on `ROLL-20-FACTORY`. Barcode `BCLIVE1` looks up `SKU-LIVE-1`. Dispatch `ST-1` left the factory at 0 and transit at 20. The retail clerk was refused. Receiving 15 then 5 left transit at 0 and Wholesale Shop 1 at 20. Repeating the 5-yard receipt stayed on those quantities.
 
 The development sign-in on this temporary hostname is the same pair already printed in the README for local staff: `clerk@sarathee.local` and `outsider@sarathee.local`.

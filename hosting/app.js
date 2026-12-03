@@ -7,6 +7,7 @@ import express from "express";
 import { verifyPassword, receiveRolls } from "./receipt.js";
 import { drainJobs, ensureJobs } from "./queue.js";
 import { createVariant, dispatchTransfer, lookupBarcode, receiveTransfer } from "./stock.js";
+import { releaseProduction, traceFinishedBatch } from "./production.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const SESSION = "sarathee_sid";
@@ -36,7 +37,7 @@ function sendSession(res, req, token) {
 	);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null }) {
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null }) {
 	const app = express();
 	app.disable("x-powered-by");
 	app.set("trust proxy", 1);
@@ -136,6 +137,20 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, st
 	app.post("/api/method/sarathee_erp.api.receive_transfer", (req, res) =>
 		stockCall(req, res, (user, body) => receiveTransfer(stock, user, body)),
 	);
+	app.post("/api/method/sarathee_erp.api.release_production", (req, res) => {
+		if (!production) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		stockCall(req, res, (user, body) => releaseProduction(production, user, body));
+	});
+	app.post("/api/method/sarathee_erp.api.trace_finished_batch", (req, res) => {
+		if (!production) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		stockCall(req, res, (user, body) => traceFinishedBatch(production, user, body.batch_no || body.finished_batch));
+	});
 
 	app.post("/internal/cron/drain", async (req, res) => {
 		if (!tokensMatch(req.get("x-cron-token"), cronToken)) {

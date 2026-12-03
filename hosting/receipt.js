@@ -42,6 +42,14 @@ export const SEED_USERS = [
 		password: DEV_PASSWORD,
 	},
 	{
+		email: "supervisor@sarathee.local",
+		fullName: "Production Supervisor",
+		canReceive: true,
+		canManufacture: true,
+		warehouses: [FACTORY],
+		password: DEV_PASSWORD,
+	},
+	{
 		email: "wholesale@sarathee.local",
 		fullName: "Wholesale Clerk",
 		canReceive: true,

@@ -17,6 +17,12 @@ CREATE TABLE IF NOT EXISTS sarathee_user_warehouse (
   PRIMARY KEY (email, warehouse)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS sarathee_user_role (
+  email VARCHAR(191) NOT NULL,
+  can_manufacture TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS sarathee_session (
   token CHAR(64) NOT NULL,
   email VARCHAR(191) NOT NULL,
@@ -236,11 +242,13 @@ export function createMysqlStore(pool) {
 			]);
 			if (!rows.length) return null;
 			const warehouses = await query("SELECT warehouse FROM sarathee_user_warehouse WHERE email = ?", [email]);
+			const roles = await query("SELECT can_manufacture FROM sarathee_user_role WHERE email = ?", [email]);
 			return {
 				email: rows[0].email,
 				fullName: rows[0].full_name,
 				passwordHash: rows[0].password_hash,
 				canReceive: Boolean(rows[0].can_receive),
+				canManufacture: Boolean(roles[0] && roles[0].can_manufacture),
 				warehouses: warehouses.map((row) => row.warehouse),
 			};
 		},
@@ -257,6 +265,13 @@ export function createMysqlStore(pool) {
 				await query("INSERT IGNORE INTO sarathee_user_warehouse (email, warehouse) VALUES (?, ?)", [
 					user.email,
 					warehouse,
+				]);
+			}
+			const role = await query("SELECT email FROM sarathee_user_role WHERE email = ?", [user.email]);
+			if (!role.length) {
+				await query("INSERT INTO sarathee_user_role (email, can_manufacture) VALUES (?, ?)", [
+					user.email,
+					user.canManufacture ? 1 : 0,
 				]);
 			}
 		},
@@ -304,6 +319,7 @@ export function createMysqlStore(pool) {
 export function createMemoryStore() {
 	const users = [];
 	const warehouses = [];
+	const roles = [];
 	const sessions = new Map();
 	const receipts = [];
 	const rolls = [];
@@ -315,6 +331,7 @@ export function createMemoryStore() {
 		return {
 			users: structuredClone(users),
 			warehouses: structuredClone(warehouses),
+			roles: structuredClone(roles),
 			sessions: [...sessions.entries()],
 			receipts: structuredClone(receipts),
 			rolls: structuredClone(rolls),
@@ -327,6 +344,7 @@ export function createMemoryStore() {
 	function restore(saved) {
 		users.splice(0, users.length, ...saved.users);
 		warehouses.splice(0, warehouses.length, ...saved.warehouses);
+		roles.splice(0, roles.length, ...saved.roles);
 		sessions.clear();
 		for (const [token, email] of saved.sessions) sessions.set(token, email);
 		receipts.splice(0, receipts.length, ...saved.receipts);
@@ -342,6 +360,7 @@ export function createMemoryStore() {
 			fullName: row.full_name,
 			passwordHash: row.password_hash,
 			canReceive: Boolean(row.can_receive),
+			canManufacture: Boolean(roles.find((item) => item.email === row.email)?.can_manufacture),
 			warehouses: warehouses.filter((item) => item.email === row.email).map((item) => item.warehouse),
 		};
 	}
@@ -365,6 +384,9 @@ export function createMemoryStore() {
 				if (!warehouses.some((item) => item.email === user.email && item.warehouse === warehouse)) {
 					warehouses.push({ email: user.email, warehouse });
 				}
+			}
+			if (!roles.some((item) => item.email === user.email)) {
+				roles.push({ email: user.email, can_manufacture: user.canManufacture ? 1 : 0 });
 			}
 		},
 		async createSession(email) {
