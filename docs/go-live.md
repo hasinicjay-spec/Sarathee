@@ -29,6 +29,8 @@ A variant needs a unique SKU and a unique barcode. Lookup by that barcode return
 
 `factory@sarathee.local` is assigned to Garment Factory. `wholesale@sarathee.local` is assigned to Wholesale Shop 1. They use the same development password as the retail clerk.
 
+Checked after this deploy. `FR-1` is still 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows. A separate factory receipt put 20 yards on `ROLL-20-FACTORY`. Barcode `BCLIVE1` looks up `SKU-LIVE-1`. Dispatch `ST-1` left the factory at 0 and transit at 20. The retail clerk was refused. Receiving 15 then 5 left transit at 0 and Wholesale Shop 1 at 20. Repeating the 5-yard receipt stayed on those quantities.
+
 The development sign-in on this temporary hostname is the same pair already printed in the README for local staff: `clerk@sarathee.local` and `outsider@sarathee.local`.
 
 Checked on https://efficient-plum-gazelle-93.hostingersite.com after the receipt deploy. A guest call returned 401. `outsider@sarathee.local` signed in and was refused with 403, and no receipt was stored. `clerk@sarathee.local` signed in, posted idempotency key `hostinger-phase1-100yd`, and received `FR-1` / `PR-1` / `LCV-1`. Stock is 100 yards and LKR 66,000 (2 stock rows). Stock In Hand debit LKR 66,000, Stock Received But Not Billed credit LKR 60,000, Freight and Forwarding Charges credit LKR 6,000 (4 ledger rows). Rolls `ROLL-60-LIVE` LKR 39,600 and `ROLL-40-LIVE` LKR 26,400, both LKR 660 per yard. The same call again returned `duplicate: true` with those same row counts. A post into Wholesale Shop 1 returned 403.
