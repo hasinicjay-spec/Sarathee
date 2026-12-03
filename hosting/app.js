@@ -10,6 +10,7 @@ import { createVariant, dispatchTransfer, lookupBarcode, receiveTransfer } from 
 import { releaseProduction, traceFinishedBatch } from "./production.js";
 import { collectPayment, downloadInvoice, inspectReturn, readInvoice, requestReturn, sellCredit } from "./sales.js";
 import { approvePayroll, closeOvernightShift, downloadPayslip, payAbsorbedLabour, preparePayroll, previewApit, punch } from "./payroll.js";
+import { ownerScreen } from "./owner.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const SESSION = "sarathee_sid";
@@ -39,7 +40,7 @@ function sendSession(res, req, token) {
 	);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null, payroll = null }) {
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null, payroll = null, owner = null }) {
 	const app = express();
 	app.disable("x-powered-by");
 	app.set("trust proxy", 1);
@@ -196,6 +197,13 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, st
 	});
 	app.post("/api/method/sarathee_erp.api.download_payslip", (req, res) => payrollCall(req, res, (user, body) => downloadPayslip(payroll, user, body.salary_slip)));
 	app.post("/api/method/sarathee_erp.api.pay_absorbed_labour", (req, res) => payrollCall(req, res, (user, body) => payAbsorbedLabour(payroll, user, body)));
+	app.post("/api/method/sarathee_erp.api.owner_screen", (req, res) => {
+		if (!owner) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		return stockCall(req, res, (user) => ownerScreen(owner, user));
+	});
 
 	app.post("/api/method/sarathee_erp.api.trace_finished_batch", (req, res) => {
 		if (!production) {
