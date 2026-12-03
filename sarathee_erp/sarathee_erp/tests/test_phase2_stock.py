@@ -319,6 +319,95 @@ class TestPhase2Stock(IntegrationTestCase):
 			)
 		self.assertFalse(frappe.db.exists("Import Shipment", {"idempotency_key": f"manual-{suffix}"}))
 
+	def test_approved_manual_split_posts_once(self):
+		"""An approved manual split posts through the Landed Cost Voucher and the ledger.
+
+		60 yards and 40 yards at USD 2 and LKR 300 are LKR 36,000 and LKR 24,000.
+		Freight of LKR 6,000 is split LKR 5,000 and LKR 1,000, not by quantity.
+		Roll costs are LKR 41,000 and LKR 25,000. A second submit does not post again.
+		"""
+		self._sign_in(self.factory_user)
+		suffix = uuid.uuid4().hex[:8]
+		key = f"manual-ok-{suffix}"
+		with self.assertRaises(frappe.PermissionError):
+			post_import_shipment(
+				idempotency_key=key,
+				warehouse=self.factory,
+				rolls=[
+					{"roll_id": f"MN60-{suffix}", "length_yards": 60},
+					{"roll_id": f"MN40-{suffix}", "length_yards": 40},
+				],
+				allocation="Manual",
+				manual_shares=[5000, 1000],
+				manual_approved=False,
+				freight=6000,
+			)
+		self.assertFalse(frappe.db.exists("Import Shipment", {"idempotency_key": key}))
+		self._sign_in(self.director)
+		result = post_import_shipment(
+			idempotency_key=key,
+			warehouse=self.factory,
+			rolls=[
+				{"roll_id": f"MN60-{suffix}", "length_yards": 60},
+				{"roll_id": f"MN40-{suffix}", "length_yards": 40},
+			],
+			rate_per_yard_usd=2,
+			exchange_rate=300,
+			allocation="Manual",
+			manual_shares=[5000, 1000],
+			manual_approved=True,
+			requested_by=self.factory_user,
+			freight=6000,
+		)
+		by_id = {row["roll_id"]: row for row in result["rolls"]}
+		self.assertEqual(by_id[f"MN60-{suffix}"]["allocated_charges"], 5000)
+		self.assertEqual(by_id[f"MN40-{suffix}"]["allocated_charges"], 1000)
+		self.assertEqual(by_id[f"MN60-{suffix}"]["cost"], 41000)
+		self.assertEqual(by_id[f"MN40-{suffix}"]["cost"], 25000)
+		lcv = frappe.get_doc("Landed Cost Voucher", result["landed_cost_voucher"])
+		self.assertEqual(lcv.docstatus, 1)
+		self.assertEqual(lcv.distribute_charges_based_on, "Distribute Manually")
+		self.assertEqual([flt(row.applicable_charges, 2) for row in lcv.items], [5000, 1000])
+		accounts = self._gl_totals([result["purchase_receipt"], result["landed_cost_voucher"]])
+		stock = frappe.db.get_value(
+			"Account", {"company": COMPANY, "account_name": "Stock In Hand", "is_group": 0}
+		)
+		freight = frappe.db.get_value(
+			"Account",
+			{"company": COMPANY, "account_name": "Freight and Forwarding Charges", "is_group": 0},
+		)
+		received = frappe.db.get_value(
+			"Account",
+			{"company": COMPANY, "account_type": "Stock Received But Not Billed", "is_group": 0},
+		)
+		self.assertEqual(flt(accounts[stock]["debit"], 2), 66000)
+		self.assertEqual(flt(accounts[freight]["credit"], 2), 6000)
+		self.assertEqual(flt(accounts[received]["credit"], 2), 60000)
+		gl_count = frappe.db.count(
+			"GL Entry",
+			{"voucher_no": ["in", [result["purchase_receipt"], result["landed_cost_voucher"]]], "is_cancelled": 0},
+		)
+		again = post_import_shipment(
+			idempotency_key=key,
+			warehouse=self.factory,
+			rolls=[{"roll_id": "ignored", "length_yards": 1}],
+			allocation="Manual",
+			manual_shares=[1],
+			manual_approved=True,
+			requested_by=self.factory_user,
+			freight=1,
+		)
+		self.assertTrue(again["duplicate"])
+		self.assertEqual(again["landed_cost_voucher"], result["landed_cost_voucher"])
+		self.assertEqual(
+			frappe.db.count(
+				"GL Entry",
+				{"voucher_no": ["in", [result["purchase_receipt"], result["landed_cost_voucher"]]], "is_cancelled": 0},
+			),
+			gl_count,
+		)
+		self.assertEqual(flt(frappe.db.get_value("Fabric Roll", f"MN60-{suffix}", "cost"), 2), 41000)
+
 	def test_local_purchase_partial_receipt_and_guest_denial(self):
 		self._sign_in(self.retail_user)
 		suffix = uuid.uuid4().hex[:8]
@@ -372,6 +461,19 @@ class TestPhase2Stock(IntegrationTestCase):
 				None,
 				warehouse,
 			)
+
+	def _gl_totals(self, vouchers):
+		rows = frappe.db.sql(
+			"""
+			select account, sum(debit) as debit, sum(credit) as credit
+			from `tabGL Entry`
+			where voucher_no in %s and is_cancelled = 0
+			group by account
+			""",
+			[tuple(vouchers)],
+			as_dict=True,
+		)
+		return {row.account: row for row in rows}
 
 	def _bucket(self, item_code, warehouse_name):
 		warehouse = warehouse_for(warehouse_name)

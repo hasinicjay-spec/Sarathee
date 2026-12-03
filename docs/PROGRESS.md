@@ -44,6 +44,7 @@ Phase 1's five tests still pass. Phase 2's eight tests pass, including:
 - A blind-count variance stays unposted until a different user approves it.
 - Guest and an unassigned warehouse are still denied.
 - A 10 kg / 30 kg weight split of LKR 4,000 is LKR 1,000 and LKR 3,000. An unapproved manual split does not create a shipment.
+- An approved manual split of LKR 6,000 as LKR 5,000 and LKR 1,000 posts a Landed Cost Voucher. The rolls land at LKR 41,000 and LKR 25,000. Stock is debited LKR 66,000 and freight is credited LKR 6,000. Repeating the submit does not add ledger rows.
 
 ### Not in this slice
 
