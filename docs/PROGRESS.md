@@ -1,5 +1,55 @@
 # Sarathee Denim ERP — progress
 
+## Phase 2 — stock, barcodes, purchasing, imports
+
+Phase 2 is on branch `cursor/phase2-stock-purchasing-3df1`. It starts from the phase 1 commit and does not add commits to `cursor/phase1-fabric-receipt-3df1`. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy.
+
+### What works
+
+Native documents only: Item, Batch, Purchase Order, Purchase Receipt, Purchase Invoice, Stock Entry, Landed Cost Voucher, Material Request, and Quality Inspection. One stock ledger and one general ledger.
+
+- Sellable variants by size, colour, wash, fit, and length. SKU is the item code. Code 128 data is generated for thermal and A4 labels (variants, rolls, batches, bins). Item groups: Fabric, Trims, Buttons, Zips, Packaging, WIP, Finished Garments, Seconds, Scrap.
+- Rolls now also store shipment, dye/shade lot, width, specification, and weight. UOMs include yards, metres, kilograms, pieces (`Nos`), and packs. Kg-to-yard uses a measured roll or a material-specific factor and refuses the conversion when neither exists.
+- Barcode lookup for a keyboard wedge or typed code. One variant barcode returns every batch as a separate row. A batch barcode returns that batch only. The staff page uses `BarcodeDetector` when the browser has it, otherwise manual entry.
+- Stock position by warehouse: on-hand, reserved, available, incoming, in-transit, damaged, quarantined. Stock card and batch history. Low-stock alerts use the item reorder level.
+- Transfer: dispatch into Goods In Transit, partial receipt, then the remainder. A second submit of a receipt key returns the original stock entry. Oversell is rejected. A clerk who is not assigned to the destination cannot post the receipt.
+- Local purchase in LKR: material request, purchase order, partial receipt, incoming inspection, supplier invoice, and outstanding balance.
+- Import shipment stores container, packing list, bill of lading, customs reference, clearing agent, and ETA, plus currency, exchange rate, LKR material value, and freight, insurance, duty, clearance, inland transport, and recoverable tax as separate amounts. Landed cost can be allocated by value, quantity, weight, or an approved manual split.
+- Late freight after an issue posts one Landed Cost Voucher. Remaining stock value and the issued value both move, and a repeat submit does not move them again.
+- Blind count does not change stock. The requester cannot approve it. A different director approves with a reason, then a stock entry posts. The protected audit log stores requester, approver, decision, reason, and time.
+
+Staff UI at `/sarathee`: barcode lookup, transfer steps, and local purchase receipt. Current location stays in the header. Drafts are stored in the browser and restored after a refresh.
+
+### Commands
+
+```bash
+docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
+```
+
+### Test results
+
+```
+Ran 12 tests in 9.205s
+
+OK
+```
+
+Phase 1's five tests still pass. Phase 2's seven tests pass, including:
+
+- Unique SKU and barcode. Lookup returns the variant. Two batches stay distinct.
+- Transfer 20 yards from the factory to Wholesale Shop 1. After dispatch, in-transit is 20 higher and source on-hand is 20 lower. Receive 15, then 5. Transit returns to where it started. Repeating the final receipt does not double-post. A retail-only clerk cannot post the wholesale receipt.
+- Kg-to-yard without a measured roll or a material factor is rejected.
+- Import at USD 2/yard and LKR 300, plus duty LKR 4,000 and freight LKR 2,000 allocated by value. Material is LKR 60,000. Cost per yard is (60,000 + 6,000) / 100 = LKR 660. The 60-yard roll is LKR 39,600 and the 40-yard roll is LKR 26,400.
+- Issue 10 yards from a 100-yard roll at LKR 600, then LKR 1,000 late freight (LKR 10 per yard). Remaining value becomes LKR 54,900 and the issued value becomes LKR 6,100, once.
+- A blind-count variance stays unposted until a different user approves it.
+- Guest and an unassigned warehouse are still denied.
+
+### Not in this slice
+
+Manufacturing, POS, wholesale billing, SMS, payroll, reports, and a live deploy. Intercompany posting is still not built. A second Company remains a normal ERPNext company.
+
+## Phase 1
+
 ## What was in the repository
 
 `main` had one commit, `e814bc4`, and a README that said only "Sarathee". No application code, no Docker setup, no tests, no other branches, and no uncommitted work. It was not an ERPNext bench, so this slice scaffolds one.
@@ -74,6 +124,8 @@ The staff page was also opened in a browser. Sign-in as `clerk@sarathee.local` s
 None for this slice. The stack is local only.
 
 ## Next task — phase 2
+
+Phase 2 is the section above. The original note was:
 
 Variants, barcodes, purchases, imports, and transfers. Build on the documents already in use:
 

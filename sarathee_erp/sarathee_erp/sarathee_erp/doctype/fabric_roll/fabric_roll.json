@@ -7,6 +7,11 @@
  "field_order": [
   "roll_id",
   "supplier",
+  "shipment",
+  "dye_lot",
+  "width",
+  "specification",
+  "weight_kg",
   "item_code",
   "uom",
   "column_break_roll",
@@ -36,6 +41,31 @@
    "label": "Supplier",
    "options": "Supplier",
    "reqd": 1
+  },
+  {
+   "fieldname": "shipment",
+   "fieldtype": "Data",
+   "label": "Shipment"
+  },
+  {
+   "fieldname": "dye_lot",
+   "fieldtype": "Data",
+   "label": "Dye / Shade Lot"
+  },
+  {
+   "fieldname": "width",
+   "fieldtype": "Float",
+   "label": "Width"
+  },
+  {
+   "fieldname": "specification",
+   "fieldtype": "Small Text",
+   "label": "Specification"
+  },
+  {
+   "fieldname": "weight_kg",
+   "fieldtype": "Float",
+   "label": "Weight (Kg)"
   },
   {
    "fieldname": "item_code",

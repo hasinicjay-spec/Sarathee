@@ -47,7 +47,9 @@ Local passwords, for this development stack only:
 
 The company is Sarathee Denim, currency LKR, country Sri Lanka, timezone Asia/Colombo. Locations: Retail Shop, Wholesale Shop 1, Wholesale Shop 2, Garment Factory, Head Office.
 
-## Run the phase 1 test
+## Run the tests
+
+The same command runs the phase 1 receipt tests and the phase 2 stock, barcode, transfer, purchase, import, late-freight, and count tests.
 
 ```bash
 docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
@@ -59,7 +61,9 @@ or:
 ./scripts/run-phase1-test.sh
 ```
 
-The test receives 100 yards as a 60-yard roll and a 40-yard roll at USD 2 per yard, exchange rate LKR 300, plus freight of LKR 6,000. Landed cost is LKR 660 per yard (LKR 39,600 and LKR 26,400). It checks one stock posting and one general-ledger posting, a duplicate submit, a user with no receipt role, a guest, and a warehouse the clerk is not assigned to.
+Phase 1 receives 100 yards as a 60-yard roll and a 40-yard roll at USD 2 per yard, exchange rate LKR 300, plus freight of LKR 6,000. Landed cost is LKR 660 per yard. Phase 2 checks variant barcodes, a 20-yard transfer that stays in transit until both receipts, kg-to-yard refusal, an import landed cost, late freight, and a blind count that waits for a second approver.
+
+On http://localhost:8080/sarathee the signed-in page has barcode lookup, transfer, and a local purchase receipt. The current location stays in the header. Drafts are kept in the browser across a refresh.
 
 ## Staff UI during development
 

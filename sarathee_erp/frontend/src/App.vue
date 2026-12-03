@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { Button, FormControl } from "frappe-ui";
+import Phase2Panels from "./Phase2Panels.vue";
 import {
   api,
   signIn,
@@ -8,6 +9,7 @@ import {
   type ReceiptResult,
   type SessionContext,
 } from "./session";
+import { useDraft } from "./draft";
 
 const session = ref<SessionContext | null>(null);
 const loading = ref(true);
@@ -26,6 +28,9 @@ const rolls = ref([
 ]);
 const idempotencyKey = ref(crypto.randomUUID());
 const result = ref<ReceiptResult | null>(null);
+const screen = ref<"receive" | "lookup" | "transfer" | "purchase">("receive");
+useDraft("sarathee-receive-draft", rolls);
+useDraft("sarathee-screen", screen);
 
 const locationLabel = computed(() => {
   const match = session.value?.warehouses?.find((row) => row.name === warehouse.value);
@@ -126,7 +131,7 @@ function money(value: number) {
       <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
         <div>
           <p class="text-xs uppercase tracking-[0.18em] text-paper/80">Sarathee Denim</p>
-          <h1 class="text-xl font-semibold">Receive fabric</h1>
+          <h1 class="text-xl font-semibold">Sarathee stock</h1>
         </div>
         <div class="rounded-md bg-denim-deep px-3 py-2 text-sm">
           <p class="text-xs uppercase tracking-wide text-paper/70">Current location</p>
@@ -153,7 +158,13 @@ function money(value: number) {
         <p v-if="error" class="mt-4 text-sm text-red-800">{{ error }}</p>
       </section>
 
-      <section v-else class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div v-else>
+        <nav class="mb-4 flex flex-wrap gap-2">
+          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
+            {{ item }}
+          </button>
+        </nav>
+      <section v-if="screen === 'receive'" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <form class="rounded-lg border border-stone-200 bg-white p-6 shadow-sm" @submit.prevent="submitReceipt">
           <h2 class="text-lg font-semibold text-denim-deep">Roll receipt</h2>
           <p class="mt-1 text-sm text-stone-600">
@@ -214,6 +225,13 @@ function money(value: number) {
           </div>
         </aside>
       </section>
+      <Phase2Panels
+        v-else
+        :screen="screen"
+        :warehouse="warehouse"
+        :warehouses="session.warehouses || []"
+      />
+      </div>
     </main>
   </div>
 </template>

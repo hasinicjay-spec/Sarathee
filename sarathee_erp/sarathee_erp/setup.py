@@ -44,6 +44,9 @@ def ensure_site():
 	_ensure_permissions()
 	_ensure_settings()
 	_ensure_demo_users()
+	from sarathee_erp.catalog import ensure_catalog
+
+	ensure_catalog()
 	frappe.db.commit()
 
 
