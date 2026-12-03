@@ -12,6 +12,7 @@ import { collectPayment, downloadInvoice, inspectReturn, readInvoice, requestRet
 import { approvePayroll, closeOvernightShift, downloadPayslip, payAbsorbedLabour, preparePayroll, previewApit, punch } from "./payroll.js";
 import { ownerScreen } from "./owner.js";
 import { posCheckout } from "./pos.js";
+import { previewSms } from "./sms.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const SESSION = "sarathee_sid";
@@ -41,7 +42,7 @@ function sendSession(res, req, token) {
 	);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null, payroll = null, owner = null, pos = null }) {
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null, payroll = null, owner = null, pos = null, sms = null }) {
 	const app = express();
 	app.disable("x-powered-by");
 	app.set("trust proxy", 1);
@@ -204,6 +205,18 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, st
 			return;
 		}
 		return stockCall(req, res, (user, body) => posCheckout(pos, user, body));
+	});
+	app.post("/api/method/sarathee_erp.api.preview_sms", async (req, res) => {
+		if (!sms) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		try {
+			res.json({ message: await previewSms(sms, await actor(req), req.body || {}) });
+		} catch (error) {
+			const status = error.status || 500;
+			res.status(status).json({ message: status === 500 ? "error" : error.message });
+		}
 	});
 	app.post("/api/method/sarathee_erp.api.owner_screen", (req, res) => {
 		if (!owner) {

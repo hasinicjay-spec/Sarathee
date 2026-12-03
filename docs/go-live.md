@@ -19,7 +19,7 @@ https://saratheedenim.com was not pointed here. Its DNS still serves Shopify, in
 | Queue | table `sarathee_job`, drained by cron, not a resident worker |
 | HTTPS | the platform certificate on the `*.hostingersite.com` name |
 
-`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DATABASE_URL` are written by the plan. The password is not in git. `CRON_TOKEN` and `TEXTIT_API_KEY` are environment variables on the website. An empty `TEXTIT_API_KEY` leaves SMS rows queued and sends nothing.
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DATABASE_URL` are written by the plan. The password is not in git. `CRON_TOKEN` and `TEXTIT_API_KEY` are environment variables on the website. An empty `TEXTIT_API_KEY` leaves the cron drain unsent. Order-confirmation previews use an in-process fake provider and do not call `api.textit.biz`.
 
 Cron calls `POST /internal/cron/drain` with `X-Cron-Token`. The same idea in the Frappe app is `sarathee_erp.sms.drain`, for the local test site. The plan cannot run `bench`.
 
@@ -36,6 +36,8 @@ A wholesale seller can sell 6 of the shop's jeans on credit at LKR 2,700, collec
 Checked on the temporary site. `FR-1` stayed 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows, before and after. New receipt `FR-3` is `ROLL-60-MAKE` and `ROLL-40-MAKE` at LKR 660 per yard. Work order `WO-1`, finished batch `FG-WO-1`, holds the trace for both roll ids. Factory on hand of that batch is 8, Wholesale Shop 1 is 12, and transit is 0. Repeating the 2-jean receipt did not post again.
 
 A retail cashier can sell one jean by barcode at the Retail Shop. Cash tender above the price returns change, with one stock issue and one cash posting. Two tills cannot both take the last retail unit. That stock is a separate retail batch, so the wholesale shop's 7 jeans stay put. Live, barcode `BCRETAIL1` sold one jean for LKR 2,700 against a LKR 3,000 tender, change LKR 300, and one stock issue. Till 1 then took the last unit. Till 2 was refused. Retail quantity left is 0. Replaying the winning sale did not post again. Wholesale stayed at 7, and the owner screen still shows net sales LKR 13,500 and cash LKR 10,000.
+
+A signed-in user can preview an order confirmation. The text is stored on its own notice, and the fake provider accepts it only after that row commits. A timeout is resolved from the provider before any retry, so the provider shows one send. An opt-out is stored and is not sent.
 
 A director can open the owner screen. It reads posted sales, the cash ledger, debtors, reorder levels, and unfinished work orders. A retail clerk cannot open it. On the live site the shop sold 5 jeans for LKR 13,500, the LKR 10,000 cash matches, Wholesale Buyer owes LKR 3,500, no style is under a reorder level, and no work order is unfinished.
 
