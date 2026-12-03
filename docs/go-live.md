@@ -23,6 +23,10 @@ https://saratheedenim.com was not pointed here. Its DNS still serves Shopify, in
 
 Cron calls `POST /internal/cron/drain` with `X-Cron-Token`. The same idea in the Frappe app is `sarathee_erp.sms.drain`, for the local test site. The plan cannot run `bench`.
 
+The same process now signs in and posts a fabric receipt. A clerk assigned to Retail Shop can receive. An outsider and a guest cannot, and an unassigned warehouse is refused. One receipt of 100 yards (rolls of 60 and 40), at USD 2 per yard, LKR 300 per USD, and freight LKR 6,000, posts stock of 100 yards and LKR 66,000. Landed cost is LKR 660 per yard (LKR 39,600 and LKR 26,400). The general ledger debits Stock In Hand LKR 66,000 and credits Stock Received But Not Billed LKR 60,000 and Freight and Forwarding Charges LKR 6,000. The same idempotency key returns that receipt and does not post again.
+
+The development sign-in on this temporary hostname is the same pair already printed in the README for local staff: `clerk@sarathee.local` and `outsider@sarathee.local`.
+
 Health check: `GET /api/method/ping`. Checked at 23:15 Asia/Colombo on 3 Dec 2026: HTTPS 200, `{"message":"pong","database":"ok","queue":"cron","redis":false}`. HTTP redirects to HTTPS. The plan certificate is active and the HTTPS redirect is on. Cron runs every 5 minutes and the drain call returned `{"ok":true,"results":[]}`.
 
 The database is `u718580638_sarathee` (user `u718580638_sarathee`, limit 3072 MB). The Node process reads `DB_HOST` from the environment. That value is not the external `srv2183.hstgr.io` hostname, and no remote access rule was added.

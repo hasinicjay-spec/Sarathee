@@ -1,6 +1,8 @@
 import mysql from "mysql2/promise";
 
 import { createApp } from "./app.js";
+import { SEED_USERS } from "./receipt.js";
+import { createMysqlStore, seedUsers } from "./receipt-store.js";
 import { ensureJobs } from "./queue.js";
 
 const port = Number(process.env.PORT || 3000);
@@ -21,14 +23,16 @@ async function query(sql, params = []) {
 	return rows;
 }
 
+const store = createMysqlStore(pool);
 const app = createApp({
 	query,
+	store,
 	cronToken: process.env.CRON_TOKEN || "",
 	textitKey: process.env.TEXTIT_API_KEY || "",
 });
 
 app.listen(port, "0.0.0.0", () => {
-	ensureJobs(query).catch((error) => {
+	Promise.all([ensureJobs(query), store.ensure().then(() => seedUsers(store, SEED_USERS))]).catch((error) => {
 		console.error(JSON.stringify({ event: "schema", code: error && error.code ? error.code : "unavailable" }));
 	});
 });

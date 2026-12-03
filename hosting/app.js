@@ -4,11 +4,13 @@ import { fileURLToPath } from "node:url";
 
 import express from "express";
 
+import { verifyPassword, receiveRolls } from "./receipt.js";
 import { drainJobs, ensureJobs } from "./queue.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+const SESSION = "sarathee_sid";
 
-function authorized(presented, expected) {
+function tokensMatch(presented, expected) {
 	if (!presented || !expected) return false;
 	const left = Buffer.from(String(presented));
 	const right = Buffer.from(String(expected));
@@ -16,10 +18,34 @@ function authorized(presented, expected) {
 	return timingSafeEqual(left, right);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl }) {
+function readCookie(req, name) {
+	const header = req.get("cookie") || "";
+	for (const part of header.split(";")) {
+		const [key, ...rest] = part.trim().split("=");
+		if (key === name) return decodeURIComponent(rest.join("="));
+	}
+	return "";
+}
+
+function sendSession(res, req, token) {
+	const secure = req.secure || req.get("x-forwarded-proto") === "https";
+	res.setHeader(
+		"Set-Cookie",
+		`${SESSION}=${token}; HttpOnly; Path=/; SameSite=Lax${secure ? "; Secure" : ""}`,
+	);
+}
+
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null }) {
 	const app = express();
 	app.disable("x-powered-by");
+	app.set("trust proxy", 1);
 	app.use(express.json({ limit: "32kb" }));
+	app.use(express.urlencoded({ extended: false }));
+
+	async function actor(req) {
+		if (!store) return null;
+		return store.userForSession(readCookie(req, SESSION));
+	}
 
 	async function ping(_req, res) {
 		try {
@@ -34,8 +60,58 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl }) 
 	app.get("/api/method/ping", ping);
 	app.get("/health", ping);
 
+	app.post("/api/method/login", async (req, res) => {
+		if (!store) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		const email = String(req.body.usr || req.body.email || "").trim().toLowerCase();
+		const password = String(req.body.pwd || req.body.password || "");
+		const user = await store.findUserByEmail(email);
+		if (!user || !(await verifyPassword(password, user.passwordHash))) {
+			res.status(401).json({ message: "Sign-in failed" });
+			return;
+		}
+		sendSession(res, req, await store.createSession(email));
+		res.json({ message: "Logged In", user: email });
+	});
+
+	app.post("/api/method/logout", (_req, res) => {
+		res.setHeader("Set-Cookie", `${SESSION}=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax`);
+		res.json({ message: "Logged Out" });
+	});
+
+	app.get("/api/method/sarathee_erp.api.get_session_context", async (req, res) => {
+		const user = await actor(req);
+		res.json({
+			message: user
+				? {
+						signed_in: true,
+						user: user.email,
+						full_name: user.fullName,
+						can_receive: user.canReceive,
+						warehouses: user.warehouses,
+					}
+				: { signed_in: false },
+		});
+	});
+
+	app.post("/api/method/sarathee_erp.api.receive_rolls", async (req, res) => {
+		if (!store) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		try {
+			const result = await receiveRolls(store, await actor(req), req.body || {});
+			res.json({ message: result });
+		} catch (error) {
+			const status = error.status || 500;
+			res.status(status).json({ message: status === 500 ? "error" : error.message });
+		}
+	});
+
 	app.post("/internal/cron/drain", async (req, res) => {
-		if (!authorized(req.get("x-cron-token"), cronToken)) {
+		if (!tokensMatch(req.get("x-cron-token"), cronToken)) {
 			res.status(401).json({ ok: false });
 			return;
 		}
