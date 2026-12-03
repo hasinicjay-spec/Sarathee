@@ -27,6 +27,8 @@ The same process now signs in and posts a fabric receipt. A clerk assigned to Re
 
 The development sign-in on this temporary hostname is the same pair already printed in the README for local staff: `clerk@sarathee.local` and `outsider@sarathee.local`.
 
+Checked on https://efficient-plum-gazelle-93.hostingersite.com after the receipt deploy. A guest call returned 401. `outsider@sarathee.local` signed in and was refused with 403, and no receipt was stored. `clerk@sarathee.local` signed in, posted idempotency key `hostinger-phase1-100yd`, and received `FR-1` / `PR-1` / `LCV-1`. Stock is 100 yards and LKR 66,000 (2 stock rows). Stock In Hand debit LKR 66,000, Stock Received But Not Billed credit LKR 60,000, Freight and Forwarding Charges credit LKR 6,000 (4 ledger rows). Rolls `ROLL-60-LIVE` LKR 39,600 and `ROLL-40-LIVE` LKR 26,400, both LKR 660 per yard. The same call again returned `duplicate: true` with those same row counts. A post into Wholesale Shop 1 returned 403.
+
 Health check: `GET /api/method/ping`. Checked at 23:15 Asia/Colombo on 3 Dec 2026: HTTPS 200, `{"message":"pong","database":"ok","queue":"cron","redis":false}`. HTTP redirects to HTTPS. The plan certificate is active and the HTTPS redirect is on. Cron runs every 5 minutes and the drain call returned `{"ok":true,"results":[]}`.
 
 The database is `u718580638_sarathee` (user `u718580638_sarathee`, limit 3072 MB). The Node process reads `DB_HOST` from the environment. That value is not the external `srv2183.hstgr.io` hostname, and no remote access rule was added.
