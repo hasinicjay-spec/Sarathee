@@ -35,6 +35,8 @@ A wholesale seller can sell 6 of the shop's jeans on credit at LKR 2,700, collec
 
 Checked on the temporary site. `FR-1` stayed 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows, before and after. New receipt `FR-3` is `ROLL-60-MAKE` and `ROLL-40-MAKE` at LKR 660 per yard. Work order `WO-1`, finished batch `FG-WO-1`, holds the trace for both roll ids. Factory on hand of that batch is 8, Wholesale Shop 1 is 12, and transit is 0. Repeating the 2-jean receipt did not post again.
 
+The wholesale sale of those 12 was also checked. `SINV-1` sold 6 at LKR 2,700. After LKR 10,000 collected and one resellable return, the shop holds 7, the factory still holds 8, transit is 0, the customer owes LKR 3,500, net sales are LKR 13,500, and net cost of goods sold is LKR 8,100. The production rolls are still 30 and 30. A retail clerk cannot open or export `SINV-1`. Repeating the payment and the inspection did not post again.
+
 Checked after this deploy. `FR-1` is still 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows. A separate factory receipt put 20 yards on `ROLL-20-FACTORY`. Barcode `BCLIVE1` looks up `SKU-LIVE-1`. Dispatch `ST-1` left the factory at 0 and transit at 20. The retail clerk was refused. Receiving 15 then 5 left transit at 0 and Wholesale Shop 1 at 20. Repeating the 5-yard receipt stayed on those quantities.
 
 The development sign-in on this temporary hostname is the same pair already printed in the README for local staff: `clerk@sarathee.local` and `outsider@sarathee.local`.
