@@ -29,12 +29,12 @@ docker compose exec backend bench --site sarathee.localhost run-tests --app sara
 ### Test results
 
 ```
-Ran 12 tests in 9.205s
+Ran 13 tests in 8.633s
 
 OK
 ```
 
-Phase 1's five tests still pass. Phase 2's seven tests pass, including:
+Phase 1's five tests still pass. Phase 2's eight tests pass, including:
 
 - Unique SKU and barcode. Lookup returns the variant. Two batches stay distinct.
 - Transfer 20 yards from the factory to Wholesale Shop 1. After dispatch, in-transit is 20 higher and source on-hand is 20 lower. Receive 15, then 5. Transit returns to where it started. Repeating the final receipt does not double-post. A retail-only clerk cannot post the wholesale receipt.
@@ -43,6 +43,7 @@ Phase 1's five tests still pass. Phase 2's seven tests pass, including:
 - Issue 10 yards from a 100-yard roll at LKR 600, then LKR 1,000 late freight (LKR 10 per yard). Remaining value becomes LKR 54,900 and the issued value becomes LKR 6,100, once.
 - A blind-count variance stays unposted until a different user approves it.
 - Guest and an unassigned warehouse are still denied.
+- A 10 kg / 30 kg weight split of LKR 4,000 is LKR 1,000 and LKR 3,000. An unapproved manual split does not create a shipment.
 
 ### Not in this slice
 

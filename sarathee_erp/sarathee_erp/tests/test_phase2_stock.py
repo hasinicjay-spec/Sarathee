@@ -12,7 +12,7 @@ from sarathee_erp.api import convert_kg_to_yards, create_style_variant, dispatch
 from sarathee_erp.api import label_data, lookup_barcode, post_import_shipment, post_late_freight
 from sarathee_erp.api import receive_rolls, receive_transfer, record_blind_count, decide_count
 from sarathee_erp.api import set_material_factor, stock_position
-from sarathee_erp.buying import create_local_purchase
+from sarathee_erp.buying import _allocate, create_local_purchase
 from sarathee_erp.catalog import ITEM_GROUPS
 from sarathee_erp.constants import COMPANY, DEV_PASSWORD, SUPPLIER
 from sarathee_erp.inventory import _stock_entry
@@ -297,6 +297,27 @@ class TestPhase2Stock(IntegrationTestCase):
 			audit.save()
 		with self.assertRaises(frappe.PermissionError):
 			audit.delete()
+
+	def test_weight_allocation_and_unapproved_manual_split(self):
+		shares = _allocate(
+			[{"qty": 1, "amount": 1, "weight": 10}, {"qty": 1, "amount": 1, "weight": 30}],
+			4000,
+			"Weight",
+			None,
+		)
+		self.assertEqual(shares, [1000, 3000])
+		self._sign_in(self.factory_user)
+		suffix = uuid.uuid4().hex[:6]
+		with self.assertRaises(frappe.PermissionError):
+			post_import_shipment(
+				idempotency_key=f"manual-{suffix}",
+				warehouse=self.factory,
+				rolls=[{"roll_id": f"M-{suffix}", "length_yards": 10, "weight_kg": 5}],
+				allocation="Manual",
+				manual_approved=False,
+				freight=100,
+			)
+		self.assertFalse(frappe.db.exists("Import Shipment", {"idempotency_key": f"manual-{suffix}"}))
 
 	def test_local_purchase_partial_receipt_and_guest_denial(self):
 		self._sign_in(self.retail_user)
