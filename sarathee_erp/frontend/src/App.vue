@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { Button, FormControl } from "frappe-ui";
 import OwnerPanel from "./OwnerPanel.vue";
 import Phase2Panels from "./Phase2Panels.vue";
@@ -36,6 +36,11 @@ const screen = ref<"receive" | "lookup" | "transfer" | "purchase" | "production"
 useDraft("sarathee-receive-draft", rolls);
 useDraft("sarathee-screen", screen);
 
+const screens = computed(() => {
+  const base = ["receive", "lookup", "transfer", "purchase", "production", "pos", "wholesale"] as const;
+  return session.value?.can_owner ? ([...base, "owner"] as const) : base;
+});
+
 const locationLabel = computed(() => {
   const match = session.value?.warehouses?.find((row) => row.name === warehouse.value);
   return match?.warehouse_name || "No location selected";
@@ -47,6 +52,9 @@ const materialValue = computed(() => {
 });
 
 onMounted(loadSession);
+watch(session, (value) => {
+  if (screen.value === "owner" && !value?.can_owner) screen.value = "receive";
+});
 
 async function loadSession() {
   loading.value = true;
@@ -164,7 +172,7 @@ function money(value: number) {
 
       <div v-else>
         <nav class="mb-4 flex flex-wrap gap-2">
-          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase', 'production', 'pos', 'wholesale', 'owner'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
+          <button v-for="item in screens" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
             {{ item }}
           </button>
         </nav>
@@ -238,7 +246,7 @@ function money(value: number) {
         :can-operate="Boolean(session.can_operate)"
       />
       <OwnerPanel
-        v-else-if="screen === 'owner'"
+        v-else-if="screen === 'owner' && session.can_owner"
         :warehouse="warehouse"
         :warehouses="session.warehouses || []"
       />

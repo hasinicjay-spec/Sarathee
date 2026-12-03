@@ -1,6 +1,54 @@
 # Sarathee Denim ERP — progress
 
+## Phase 6 — operations and go-live prep
+
+Status: local. Staging is not verified. Production is not verified.
+
+Phase 6 is on branch `cursor/phase6-ops-golive-3df1`. It starts from the phase 5 head. It does not add commits to the earlier phase branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24.
+
+DNS was not changed. No hosting was bought. https://saratheedenim.com and its email records were not replaced. The app was not published to a new public URL. Hostinger MCP is not in this project's tool list, and this environment has no Hostinger tools. No plan price, server size, or DNS result is recorded.
+
+### What works
+
+`docker-compose.production.yml` runs web (HTTPS), MariaDB, Redis cache, Redis queue, the gunicorn backend, both workers, and the scheduler. Sites, logs, the database, the Redis queue, and a backup directory are volumes. Health checks cover the database, Redis, the backend, both workers, the scheduler, and web. Web terminates HTTPS with certificates mounted at `/certs` and refuses to start if `fullchain.pem` or `privkey.pem` is missing. Passwords and `TEXTIT_API_KEY` come from the environment.
+
+Backup and restore, on the local stack:
+
+```bash
+./scripts/restore-check.sh
+```
+
+The dump `20261203_115652-sarathee_localhost-database.sql.gz` (2.1 MiB) was restored into a fresh MariaDB volume. `ACC-SINV-2026-00041` outstanding was `3500.000000000` after the restore. The temporary volume was then removed.
+
+`deploy/offhost-backup.env` leaves `BACKUP_DESTINATION` empty. `./scripts/offhost-backup.sh` exits 2 and does not copy. A local `file://` seal uses AES-256-CBC and does not open a network connection. Nothing was sent to a third party.
+
+Barcode lookup with 10,000 variants and 100,000 stock rows: one-reader p95 4.59 ms, 20-reader p95 48.88 ms, on this 4-CPU 15 GiB VM. Details and the change still required are in `docs/performance.md`.
+
+The Owner item in `/sarathee` is shown only when the session has `can_owner`, which is the same Director check the server uses. A cashier does not see it.
+
+`docs/permission-matrix.md`, `docs/staff-guide.md`, and `docs/go-live.md` describe the enforced roles, the four staff jobs, and the unchecked cutover steps.
+
+### Commands
+
+```bash
+docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
+```
+
+```
+Ran 27 tests in 82.055s
+
+OK
+```
+
+Phase 6 adds 2 tests.
+
+### Not in this slice
+
+Staging, production, DNS, and the live domain. Cutover waits for Hasini’s approval.
+
 ## Phase 5 — payroll, books, and opening imports
+
+Status: local. Staging is not verified. Production is not verified.
 
 Phase 5 is on branch `cursor/phase5-payroll-finance-3df1`. It starts from the phase 4 head, after the LKR 2,700 return credit is allocated to the sales invoice. It does not add commits to the phase 1, phase 2, phase 3, or phase 4 branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy. The acceptance stock and the LKR 3,500 / 13,500 / 8,100 figures are unchanged. After that allocation, the invoice outstanding is LKR 3,500 and the credit note outstanding is LKR 0.
 
@@ -72,6 +120,8 @@ A live deploy. APIT is not activated. The owner panel is visible to a cashier; t
 
 ## Phase 4 — sales, POS, and SMS
 
+Status: local. Staging is not verified. Production is not verified.
+
 Phase 4 is on branch `cursor/phase4-sales-pos-3df1`. It starts from the phase 3 head and does not add commits to the phase 1, phase 2, or phase 3 branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy. `TEXTIT_API_KEY` is read from the server environment and is not stored in git. Tests use a fake SMS provider.
 
 ### What works
@@ -120,6 +170,8 @@ Payroll and a live deploy. The LKR 2,700 return is allocated to the sales invoic
 
 ## Phase 3 — manufacturing
 
+Status: local. Staging is not verified. Production is not verified.
+
 Phase 3 is on branch `cursor/phase3-manufacturing-3df1`. It starts from the phase 2 head, including the approved manual landed-cost split, and does not add commits to `cursor/phase2-stock-purchasing-3df1` or `cursor/phase1-fabric-receipt-3df1`. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy.
 
 ### What works
@@ -165,6 +217,8 @@ Phase 1's five tests and phase 2's nine tests still pass. Phase 3 adds two tests
 POS, wholesale billing, SMS, payroll, reports, and a live deploy. The camera scanner is present from phase 2 and was not exercised against a physical camera. A recorded partial quantity does not leave the acceptance work order half-open; that order is completed so the 20 jeans and the zero WIP balance can post. Intercompany posting is still not built.
 
 ## Phase 2 — stock, barcodes, purchasing, imports
+
+Status: local. Staging is not verified. Production is not verified.
 
 Phase 2 is on branch `cursor/phase2-stock-purchasing-3df1`. It starts from the phase 1 commit and does not add commits to `cursor/phase1-fabric-receipt-3df1`. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy.
 
@@ -215,6 +269,8 @@ Phase 1's five tests still pass. Phase 2's eight tests pass, including:
 Manufacturing, POS, wholesale billing, SMS, payroll, reports, and a live deploy. Intercompany posting is still not built. A second Company remains a normal ERPNext company.
 
 ## Phase 1
+
+Status: local. Staging is not verified. Production is not verified.
 
 ## What was in the repository
 

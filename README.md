@@ -2,7 +2,7 @@
 
 Phase 1 runs ERPNext, Frappe, and Frappe HR in Docker and adds the `sarathee_erp` app. An assigned staff user signs in and receives fabric rolls. The receipt posts a real Purchase Receipt and a Landed Cost Voucher, so stock and the general ledger move together. A second submit with the same idempotency key returns the original document.
 
-This repository does not deploy to Hostinger or change https://saratheedenim.com.
+This repository does not deploy to Hostinger or change https://saratheedenim.com. `docker-compose.production.yml` is the production shape, with secrets in the environment and HTTPS from mounted certificates. It has not been pointed at the live domain. Staging and production are not verified. See `docs/go-live.md`.
 
 ## Pinned versions
 

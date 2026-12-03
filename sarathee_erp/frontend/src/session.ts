@@ -11,6 +11,7 @@ export type SessionContext = {
   can_receive?: boolean;
   can_manufacture?: boolean;
   can_operate?: boolean;
+  can_owner?: boolean;
   company?: string;
   currency?: string;
   country?: string;

@@ -8,6 +8,19 @@ SITE="${SITE_NAME:-sarathee.localhost}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-admin}"
 DB_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-admin}"
 
+apply_runtime_flags() {
+	if [[ "${SARATHEE_PRODUCTION:-}" == "1" ]]; then
+		bench --site "${SITE}" set-config developer_mode 0
+		bench --site "${SITE}" set-config allow_tests 0
+		bench --site "${SITE}" set-config host_name "https://${SITE}"
+	else
+		bench --site "${SITE}" set-config developer_mode 1
+		bench --site "${SITE}" set-config allow_tests true
+		bench --site "${SITE}" set-config host_name "http://localhost:8080"
+	fi
+	bench --site "${SITE}" set-config mute_emails 1
+}
+
 wait-for-it -t 180 db:3306
 wait-for-it -t 120 redis-cache:6379
 wait-for-it -t 120 redis-queue:6379
@@ -32,10 +45,7 @@ if [[ -f "sites/${SITE}/site_config.json" ]]; then
 				bench --site "${SITE}" install-app "${app}"
 			fi
 		done
-		bench --site "${SITE}" set-config developer_mode 1
-		bench --site "${SITE}" set-config allow_tests true
-		bench --site "${SITE}" set-config mute_emails 1
-		bench --site "${SITE}" set-config host_name "http://localhost:8080"
+		apply_runtime_flags
 		bench --site "${SITE}" enable-scheduler || true
 		bench --site "${SITE}" execute sarathee_erp.setup.ensure_site
 		exit 0
@@ -56,10 +66,7 @@ bench new-site "${SITE}" \
 
 bench --site "${SITE}" install-app hrms
 bench --site "${SITE}" install-app sarathee_erp
-bench --site "${SITE}" set-config developer_mode 1
-bench --site "${SITE}" set-config allow_tests true
-bench --site "${SITE}" set-config mute_emails 1
-bench --site "${SITE}" set-config host_name "http://localhost:8080"
+apply_runtime_flags
 bench --site "${SITE}" enable-scheduler
 bench --site "${SITE}" execute sarathee_erp.setup.ensure_site
 

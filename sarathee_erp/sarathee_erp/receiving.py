@@ -487,6 +487,7 @@ def session_context():
 		"can_receive": bool(set(roles).intersection(RECEIPT_ROLES) and details),
 		"can_manufacture": "Production Supervisor" in roles and bool(details),
 		"can_operate": "Operator" in roles,
+		"can_owner": "Director" in roles,
 		"company": company,
 		"currency": CURRENCY,
 		"country": "Sri Lanka",
