@@ -46,12 +46,14 @@ Local passwords, for this development stack only:
 | `clerk@sarathee.local` | `SaratheeDev#2026` | Receive into Retail Shop only. Cannot manufacture. |
 | `supervisor@sarathee.local` | `SaratheeDev#2026` | Release production at the Garment Factory. |
 | `operator@sarathee.local` | `SaratheeDev#2026` | See assigned job cards. Cannot release. |
+| `cashier@sarathee.local` | `SaratheeDev#2026` | Retail till at Retail Shop. Cannot open a wholesale invoice. |
+| `wholesale@sarathee.local` | `SaratheeDev#2026` | Wholesale orders at Wholesale Shop 1. |
 
 The company is Sarathee Denim, currency LKR, country Sri Lanka, timezone Asia/Colombo. Locations: Retail Shop, Wholesale Shop 1, Wholesale Shop 2, Garment Factory, Head Office.
 
 ## Run the tests
 
-The same command runs the phase 1 receipt tests, the phase 2 stock and purchasing tests, and the phase 3 manufacturing tests.
+The same command runs the phase 1 receipt tests, the phase 2 stock and purchasing tests, the phase 3 manufacturing tests, and the phase 4 sales tests.
 
 ```bash
 docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
@@ -65,7 +67,7 @@ or:
 
 Phase 1 receives 100 yards as a 60-yard roll and a 40-yard roll at USD 2 per yard, exchange rate LKR 300, plus freight of LKR 6,000. Landed cost is LKR 660 per yard. Phase 2 checks variant barcodes, a 20-yard transfer that stays in transit until both receipts, kg-to-yard refusal, an import landed cost, late freight, and a blind count that waits for a second approver.
 
-On http://localhost:8080/sarathee the signed-in page has barcode lookup, transfer, a local purchase receipt, and production. The current location stays in the header. Drafts are kept in the browser across a refresh. Production releases a work order only for a supervisor assigned to that factory.
+On http://localhost:8080/sarathee the signed-in page has barcode lookup, transfer, a local purchase receipt, production, a retail till, and a wholesale wizard. The current location stays in the header. Lookup, transfer, and purchase drafts are stored under separate keys for the signed-in user. Production releases a work order only for a supervisor assigned to that factory.
 
 ## Staff UI during development
 
@@ -81,4 +83,4 @@ npm run build
 
 ## What is left for later
 
-See `docs/PROGRESS.md`. POS, wholesale billing, SMS, payroll, reports, and CSV import are not in this slice. A second Company can be added in ERPNext later. Intercompany postings are not implemented.
+See `docs/PROGRESS.md`. Payroll, reports, and a live deploy are not in this slice. `TEXTIT_API_KEY` belongs in the server environment, not in git. A second Company can be added in ERPNext later. Intercompany postings are not implemented.

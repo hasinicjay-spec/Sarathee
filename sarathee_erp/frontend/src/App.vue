@@ -2,7 +2,9 @@
 import { computed, onMounted, ref } from "vue";
 import { Button, FormControl } from "frappe-ui";
 import Phase2Panels from "./Phase2Panels.vue";
+import PosPanel from "./PosPanel.vue";
 import ProductionPanel from "./ProductionPanel.vue";
+import WholesalePanel from "./WholesalePanel.vue";
 import {
   api,
   signIn,
@@ -29,7 +31,7 @@ const rolls = ref([
 ]);
 const idempotencyKey = ref(crypto.randomUUID());
 const result = ref<ReceiptResult | null>(null);
-const screen = ref<"receive" | "lookup" | "transfer" | "purchase" | "production">("receive");
+const screen = ref<"receive" | "lookup" | "transfer" | "purchase" | "production" | "pos" | "wholesale">("receive");
 useDraft("sarathee-receive-draft", rolls);
 useDraft("sarathee-screen", screen);
 
@@ -161,7 +163,7 @@ function money(value: number) {
 
       <div v-else>
         <nav class="mb-4 flex flex-wrap gap-2">
-          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase', 'production'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
+          <button v-for="item in (['receive', 'lookup', 'transfer', 'purchase', 'production', 'pos', 'wholesale'] as const)" :key="item" type="button" class="rounded px-3 py-1 text-sm" :class="screen === item ? 'bg-denim text-paper' : 'bg-white text-denim'" @click="screen = item">
             {{ item }}
           </button>
         </nav>
@@ -234,9 +236,22 @@ function money(value: number) {
         :can-manufacture="Boolean(session.can_manufacture)"
         :can-operate="Boolean(session.can_operate)"
       />
+      <PosPanel
+        v-else-if="screen === 'pos'"
+        :user="session.user || ''"
+        :warehouse="warehouse"
+        :warehouses="session.warehouses || []"
+      />
+      <WholesalePanel
+        v-else-if="screen === 'wholesale'"
+        :user="session.user || ''"
+        :warehouse="warehouse"
+        :warehouses="session.warehouses || []"
+      />
       <Phase2Panels
         v-else
-        :screen="screen"
+        :user="session.user || ''"
+        :screen="screen as 'lookup' | 'transfer' | 'purchase'"
         :warehouse="warehouse"
         :warehouses="session.warehouses || []"
       />

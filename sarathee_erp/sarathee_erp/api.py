@@ -30,8 +30,35 @@ from sarathee_erp.manufacturing import release_production as _release_production
 from sarathee_erp.manufacturing import schedule_maintenance as _schedule_maintenance
 from sarathee_erp.manufacturing import trace_finished_batch as _trace_finished_batch
 from sarathee_erp.manufacturing import trace_roll as _trace_roll
+from sarathee_erp.courier import remit_cod as _remit_cod
+from sarathee_erp.courier import ship_cod as _ship_cod
+from sarathee_erp.pos import close_shift as _close_shift
+from sarathee_erp.pos import exchange as _exchange
+from sarathee_erp.pos import hold_basket as _hold_basket
+from sarathee_erp.pos import open_shift as _open_shift
+from sarathee_erp.pos import pos_checkout as _pos_checkout
+from sarathee_erp.pos import receipt as _receipt
 from sarathee_erp.receiving import receive_rolls as _receive_rolls
 from sarathee_erp.receiving import session_context
+from sarathee_erp.selling import approve_sale as _approve_sale
+from sarathee_erp.selling import collect_payment as _collect_payment
+from sarathee_erp.selling import download_invoice as _download_invoice
+from sarathee_erp.selling import inspect_return as _inspect_return
+from sarathee_erp.selling import open_customer as _open_customer
+from sarathee_erp.selling import preview_wholesale as _preview_wholesale
+from sarathee_erp.selling import print_invoice as _print_invoice
+from sarathee_erp.selling import quote_and_reserve as _quote_and_reserve
+from sarathee_erp.selling import read_invoice as _read_invoice
+from sarathee_erp.selling import repeat_order as _repeat_order
+from sarathee_erp.selling import request_return as _request_return
+from sarathee_erp.selling import save_wholesale_step as _save_wholesale_step
+from sarathee_erp.selling import sell_credit as _sell_credit
+from sarathee_erp.selling import submit_wholesale as _submit_wholesale
+from sarathee_erp.sms import deliver as _deliver_sms
+from sarathee_erp.sms import normalize_phone as _normalize_phone
+from sarathee_erp.sms import preview as _preview_sms
+from sarathee_erp.sms import remind_payment as _remind_payment
+from sarathee_erp.sms import set_preference as _set_preference
 
 
 @frappe.whitelist()
@@ -263,3 +290,159 @@ def my_job_cards():
 @frappe.whitelist()
 def bundle_ticket(style, size, qty):
 	return _bundle_ticket(style, size, qty)
+
+
+@frappe.whitelist()
+def open_customer(name, credit_limit=None, phone=None, language="en", opted_out=False):
+	return _open_customer(name, credit_limit, phone, language, opted_out)
+
+
+@frappe.whitelist()
+def sell_credit(idempotency_key, warehouse, customer, lines, deliver_qty=None, terms_days=0, price_list=None, tax_rate=0, reserve_only=False, discount_percent=None, fulfilment_method=None):
+	return _sell_credit(
+		idempotency_key,
+		warehouse,
+		customer,
+		lines,
+		deliver_qty=deliver_qty,
+		terms_days=terms_days,
+		price_list=price_list,
+		tax_rate=tax_rate,
+		reserve_only=reserve_only,
+		discount_percent=discount_percent,
+		fulfilment_method=fulfilment_method,
+	)
+
+
+@frappe.whitelist()
+def collect_payment(idempotency_key, sales_ticket, amount, mode="Cash", reference=None):
+	return _collect_payment(idempotency_key, sales_ticket, amount, mode, reference)
+
+
+@frappe.whitelist()
+def request_return(idempotency_key, sales_ticket, qty):
+	return _request_return(idempotency_key, sales_ticket, qty)
+
+
+@frappe.whitelist()
+def inspect_return(idempotency_key, sales_return, decision):
+	return _inspect_return(idempotency_key, sales_return, decision)
+
+
+@frappe.whitelist()
+def approve_sale(name):
+	return _approve_sale(name)
+
+
+@frappe.whitelist()
+def quote_and_reserve(idempotency_key, warehouse, customer, lines):
+	return _quote_and_reserve(idempotency_key, warehouse, customer, lines)
+
+
+@frappe.whitelist()
+def save_wholesale_step(idempotency_key, warehouse, step, payload):
+	return _save_wholesale_step(idempotency_key, warehouse, step, payload)
+
+
+@frappe.whitelist()
+def preview_wholesale(lines, price_list=None, tax_rate=0, customer=None):
+	return _preview_wholesale(lines, price_list, tax_rate, customer)
+
+
+@frappe.whitelist()
+def submit_wholesale(idempotency_key, warehouse, customer, lines, deliver_qty=None, terms_days=0, price_list=None, tax_rate=0):
+	return _submit_wholesale(
+		idempotency_key,
+		warehouse,
+		customer,
+		lines,
+		deliver_qty=deliver_qty,
+		terms_days=terms_days,
+		price_list=price_list,
+		tax_rate=tax_rate,
+	)
+
+
+@frappe.whitelist()
+def repeat_order(sales_ticket, idempotency_key, warehouse):
+	return _repeat_order(sales_ticket, idempotency_key, warehouse)
+
+
+@frappe.whitelist()
+def read_invoice(name):
+	return _read_invoice(name)
+
+
+@frappe.whitelist()
+def print_invoice(name):
+	return _print_invoice(name)
+
+
+@frappe.whitelist()
+def download_invoice(name):
+	return _download_invoice(name)
+
+
+@frappe.whitelist()
+def hold_basket(idempotency_key, warehouse, lines, till="1"):
+	return _hold_basket(idempotency_key, warehouse, lines, till)
+
+
+@frappe.whitelist()
+def pos_checkout(idempotency_key, warehouse, lines, tenders, till="1", customer="Walk-in Customer", fail_before_payment=False):
+	return _pos_checkout(idempotency_key, warehouse, lines, tenders, till, customer, fail_before_payment)
+
+
+@frappe.whitelist()
+def exchange(idempotency_key, warehouse, sales_ticket, return_qty, new_lines, customer=None):
+	return _exchange(idempotency_key, warehouse, sales_ticket, return_qty, new_lines, customer)
+
+
+@frappe.whitelist()
+def open_shift(idempotency_key, warehouse, till, opening_float):
+	return _open_shift(idempotency_key, warehouse, till, opening_float)
+
+
+@frappe.whitelist()
+def close_shift(idempotency_key, shift_name, counted, handed_to=None):
+	return _close_shift(idempotency_key, shift_name, counted, handed_to)
+
+
+@frappe.whitelist()
+def receipt(sales_ticket, layout="80mm"):
+	return _receipt(sales_ticket, layout)
+
+
+@frappe.whitelist()
+def ship_cod(idempotency_key, sales_invoice, courier, cartons):
+	return _ship_cod(idempotency_key, sales_invoice, courier, cartons)
+
+
+@frappe.whitelist()
+def remit_cod(idempotency_key, shipment, collected, fee):
+	return _remit_cod(idempotency_key, shipment, collected, fee)
+
+
+@frappe.whitelist()
+def preview_sms(event, language, name, waybill=""):
+	return _preview_sms(event, language, name, waybill)
+
+
+@frappe.whitelist()
+def set_sms_preference(customer, phone, language="en", opted_out=False):
+	return _set_preference(customer, phone, language, opted_out)
+
+
+@frappe.whitelist()
+def normalize_phone(value):
+	return _normalize_phone(value)
+
+
+@frappe.whitelist()
+def deliver_sms(message_name):
+	return _deliver_sms(message_name)
+
+
+@frappe.whitelist()
+def remind_payment(sales_invoice):
+	return _remind_payment(sales_invoice)

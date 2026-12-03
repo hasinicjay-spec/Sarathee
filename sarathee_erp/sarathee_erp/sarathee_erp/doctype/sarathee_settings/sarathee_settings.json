@@ -15,7 +15,8 @@
   "currency",
   "timezone",
   "section_later",
-  "intercompany_enabled"
+  "intercompany_enabled",
+  "return_window_days"
  ],
  "fields": [
   {
@@ -81,6 +82,12 @@
    "fieldname": "section_later",
    "fieldtype": "Section Break",
    "label": "Another company later"
+  },
+  {
+   "default": "14",
+   "fieldname": "return_window_days",
+   "fieldtype": "Int",
+   "label": "Return Window (Days)"
   },
   {
    "default": "0",

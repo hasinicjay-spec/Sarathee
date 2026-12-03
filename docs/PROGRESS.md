@@ -1,5 +1,53 @@
 # Sarathee Denim ERP — progress
 
+## Phase 4 — sales, POS, and SMS
+
+Phase 4 is on branch `cursor/phase4-sales-pos-3df1`. It starts from the phase 3 head and does not add commits to the phase 1, phase 2, or phase 3 branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy. `TEXTIT_API_KEY` is read from the server environment and is not stored in git. Tests use a fake SMS provider.
+
+### What works
+
+Native documents: Sales Order, Delivery Note, Sales Invoice, Payment Entry, and a sales return. The delivery note issues stock. The invoice does not issue it again. A second submit of the same payment or return key does not post again.
+
+The acceptance test builds the phase 3 position first: 30 and 30 yards of fabric, 8 jeans at the factory, 12 at Wholesale Shop 1, cost LKR 1,620, work in progress zero, transit zero. Then, at Wholesale Shop 1:
+
+- Sell 6 jeans on credit at LKR 2,700.
+- Collect LKR 10,000.
+- Take one jean back into quarantine, inspect it as resellable, then restock it and credit the invoice.
+- End state: fabric still 60 yards, factory still 8, shop 7, transit zero, work in progress zero. Debtors net to LKR 3,500. Net sales LKR 13,500. Net cost of goods sold LKR 8,100. Cash LKR 10,000.
+
+Also covered with stock or ledger figures:
+
+- Retail POS: barcode lookup, held basket with no stock movement, split cash and card tender, cash change that does not enter the ledger, 80 mm and A4 receipt reprint, exchange with the difference due, and store credit. Opening float, a counted variance, and a handover that does not post twice.
+- Two tills. The first sale takes the last unit. The second is refused. Stock stays at zero.
+- Wholesale: price list, size and colour grid, mixed-size minimum, volume discount, credit limit, terms, partial delivery and backorder, partial payment, quotation with a reservation before any invoice, and repeat into a separate draft. Fulfilment, invoice, and payment statuses stay on separate fields.
+- A discount above the cashier's authority and a sale over the credit limit wait for a different approver. Nothing is posted before that approval.
+- A retail cashier cannot open, print, or download Wholesale Shop 1's invoice.
+- A return older than the return window is rejected. Returned goods sit in quarantine until inspection, then move to the shop only if they are resellable.
+- Courier shipment with a packing list, waybill, and CSV manifest. COD of LKR 2,700 with a LKR 200 fee banks LKR 2,500, clears the customer, and posts the fee once.
+- TextIt request shape: JSON `{"to","text"}`, `Content-Type: application/json`, `X-API-VERSION: v1`, and `Authorization: Basic` from the secret. Sri Lankan numbers are normalized. English and Sinhala templates can be previewed. Opt-out sends nothing. Order confirmation, pickup, and dispatch are queued with the document and are not sent until the worker runs. Provider acceptance is stored separately from delivery. An ambiguous timeout is resolved before another send, and the fake provider records one send.
+
+Staff screens at `/sarathee` add the till and the five-step wholesale wizard. The current location stays in the header. Lookup, transfer, and purchase drafts use separate browser keys, and each key includes the signed-in user. Wholesale drafts are stored per step and per document.
+
+### Commands
+
+```bash
+docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp
+```
+
+### Test results
+
+```
+Ran 21 tests in 61.611s
+
+OK
+```
+
+Phase 1 has 5 tests, phase 2 has 9, phase 3 has 2, and phase 4 adds 5.
+
+### Not in this slice
+
+Payroll, POS hardware, a live TextIt account, and a live deploy. The original invoice document can still show LKR 6,200 outstanding after the return while the credit note shows LKR 2,700 the other way; the debtors account, which is the customer balance, nets to LKR 3,500. The camera button was not tried on a physical camera.
+
 ## Phase 3 — manufacturing
 
 Phase 3 is on branch `cursor/phase3-manufacturing-3df1`. It starts from the phase 2 head, including the approved manual landed-cost split, and does not add commits to `cursor/phase2-stock-purchasing-3df1` or `cursor/phase1-fabric-receipt-3df1`. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24. No Hostinger, DNS, or live deploy.

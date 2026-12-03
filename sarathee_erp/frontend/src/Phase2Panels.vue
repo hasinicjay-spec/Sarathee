@@ -6,6 +6,7 @@ import { useDraft } from "./draft";
 
 const props = defineProps<{
   screen: "lookup" | "transfer" | "purchase";
+  user: string;
   warehouse: string;
   warehouses: { name: string; warehouse_name: string }[];
 }>();
@@ -30,9 +31,10 @@ const purchase = ref({
   receiveQty: 4,
   note: "",
 });
-useDraft("sarathee-lookup-draft", lookup);
-useDraft("sarathee-transfer-draft", transfer);
-useDraft("sarathee-purchase-draft", purchase);
+const draftUser = props.user || "signed-out";
+useDraft(`sarathee-lookup-draft:${draftUser}`, lookup);
+useDraft(`sarathee-transfer-draft:${draftUser}`, transfer);
+useDraft(`sarathee-purchase-draft:${draftUser}`, purchase);
 
 const busy = ref(false);
 const error = ref("");
