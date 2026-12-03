@@ -6,6 +6,7 @@ import express from "express";
 
 import { verifyPassword, receiveRolls } from "./receipt.js";
 import { drainJobs, ensureJobs } from "./queue.js";
+import { createVariant, dispatchTransfer, lookupBarcode, receiveTransfer } from "./stock.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const SESSION = "sarathee_sid";
@@ -35,7 +36,7 @@ function sendSession(res, req, token) {
 	);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null }) {
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null }) {
 	const app = express();
 	app.disable("x-powered-by");
 	app.set("trust proxy", 1);
@@ -109,6 +110,32 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, st
 			res.status(status).json({ message: status === 500 ? "error" : error.message });
 		}
 	});
+
+	async function stockCall(req, res, fn) {
+		if (!stock) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		try {
+			res.json({ message: await fn(await actor(req), req.body || {}) });
+		} catch (error) {
+			const status = error.status || 500;
+			res.status(status).json({ message: status === 500 ? "error" : error.message });
+		}
+	}
+
+	app.post("/api/method/sarathee_erp.api.create_style_variant", (req, res) =>
+		stockCall(req, res, (user, body) => createVariant(stock, user, body)),
+	);
+	app.post("/api/method/sarathee_erp.api.lookup_barcode", (req, res) =>
+		stockCall(req, res, (user, body) => lookupBarcode(stock, user, body.barcode)),
+	);
+	app.post("/api/method/sarathee_erp.api.dispatch_transfer", (req, res) =>
+		stockCall(req, res, (user, body) => dispatchTransfer(stock, user, body)),
+	);
+	app.post("/api/method/sarathee_erp.api.receive_transfer", (req, res) =>
+		stockCall(req, res, (user, body) => receiveTransfer(stock, user, body)),
+	);
 
 	app.post("/internal/cron/drain", async (req, res) => {
 		if (!tokensMatch(req.get("x-cron-token"), cronToken)) {

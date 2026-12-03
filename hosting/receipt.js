@@ -6,6 +6,9 @@ const scryptAsync = promisify(scrypt);
 export const COMPANY = "Sarathee Denim";
 export const SUPPLIER = "Sample Denim Mill";
 export const WAREHOUSE = "Retail Shop";
+export const FACTORY = "Garment Factory";
+export const WHOLESALE = "Wholesale Shop 1";
+export const TRANSIT = "Goods In Transit";
 export const UOM = "Yard";
 export const ITEM = "DENIM-FABRIC";
 export const DEV_PASSWORD = "SaratheeDev#2026";
@@ -29,6 +32,20 @@ export const SEED_USERS = [
 		fullName: "Outsider",
 		canReceive: false,
 		warehouses: [],
+		password: DEV_PASSWORD,
+	},
+	{
+		email: "factory@sarathee.local",
+		fullName: "Factory Clerk",
+		canReceive: true,
+		warehouses: [FACTORY],
+		password: DEV_PASSWORD,
+	},
+	{
+		email: "wholesale@sarathee.local",
+		fullName: "Wholesale Clerk",
+		canReceive: true,
+		warehouses: [WHOLESALE],
 		password: DEV_PASSWORD,
 	},
 ];

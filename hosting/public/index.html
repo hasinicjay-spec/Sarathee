@@ -25,6 +25,16 @@
     <label>Password <input name="pwd" type="password" autocomplete="current-password" required></label>
     <button type="submit">Sign in</button>
     <button type="button" id="outsider">Sign in as outsider</button>
+    <button type="button" id="factory">Sign in as factory</button>
+    <button type="button" id="wholesale">Sign in as wholesale</button>
+  </form>
+
+  <form id="variant">
+    <h2>Variant</h2>
+    <label>SKU <input name="sku" value="SKU-LIVE-1"></label>
+    <label>Barcode <input name="barcode" value="BCLIVE1"></label>
+    <button type="submit">Save variant</button>
+    <button type="button" id="lookup">Look up barcode</button>
   </form>
 
   <form id="receipt">
@@ -50,6 +60,7 @@
     const result = document.getElementById("result");
     const session = document.getElementById("session");
     const login = document.getElementById("login");
+    const variant = document.getElementById("variant");
     const receipt = document.getElementById("receipt");
 
     function show(value) {
@@ -82,6 +93,33 @@
       signIn(login.usr.value);
     });
     document.getElementById("outsider").addEventListener("click", () => signIn("outsider@sarathee.local"));
+    document.getElementById("factory").addEventListener("click", () => {
+      login.usr.value = "factory@sarathee.local";
+      signIn("factory@sarathee.local");
+    });
+    document.getElementById("wholesale").addEventListener("click", () => {
+      login.usr.value = "wholesale@sarathee.local";
+      signIn("wholesale@sarathee.local");
+    });
+    variant.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const response = await fetch("/api/method/sarathee_erp.api.create_style_variant", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ sku: variant.sku.value, barcode: variant.barcode.value, size: "M", colour: "Indigo", wash: "Rinse", fit: "Slim", length: "Regular" }),
+      });
+      show({ status: response.status, body: await response.json() });
+    });
+    document.getElementById("lookup").addEventListener("click", async () => {
+      const response = await fetch("/api/method/sarathee_erp.api.lookup_barcode", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ barcode: variant.barcode.value }),
+      });
+      show({ status: response.status, body: await response.json() });
+    });
 
     function payload() {
       return {

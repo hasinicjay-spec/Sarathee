@@ -25,6 +25,10 @@ Cron calls `POST /internal/cron/drain` with `X-Cron-Token`. The same idea in the
 
 The same process now signs in and posts a fabric receipt. A clerk assigned to Retail Shop can receive. An outsider and a guest cannot, and an unassigned warehouse is refused. One receipt of 100 yards (rolls of 60 and 40), at USD 2 per yard, LKR 300 per USD, and freight LKR 6,000, posts stock of 100 yards and LKR 66,000. Landed cost is LKR 660 per yard (LKR 39,600 and LKR 26,400). The general ledger debits Stock In Hand LKR 66,000 and credits Stock Received But Not Billed LKR 60,000 and Freight and Forwarding Charges LKR 6,000. The same idempotency key returns that receipt and does not post again.
 
+A variant needs a unique SKU and a unique barcode. Lookup by that barcode returns the variant. A factory clerk can dispatch yards into Goods In Transit, and only the destination clerk can receive them. Receiving 15 and then 5 of a 20-yard transfer ends transit at 0. Repeating the last receipt does not post again. The Retail Shop receipt of 100 yards is a different roll and is left in place.
+
+`factory@sarathee.local` is assigned to Garment Factory. `wholesale@sarathee.local` is assigned to Wholesale Shop 1. They use the same development password as the retail clerk.
+
 The development sign-in on this temporary hostname is the same pair already printed in the README for local staff: `clerk@sarathee.local` and `outsider@sarathee.local`.
 
 Checked on https://efficient-plum-gazelle-93.hostingersite.com after the receipt deploy. A guest call returned 401. `outsider@sarathee.local` signed in and was refused with 403, and no receipt was stored. `clerk@sarathee.local` signed in, posted idempotency key `hostinger-phase1-100yd`, and received `FR-1` / `PR-1` / `LCV-1`. Stock is 100 yards and LKR 66,000 (2 stock rows). Stock In Hand debit LKR 66,000, Stock Received But Not Billed credit LKR 60,000, Freight and Forwarding Charges credit LKR 6,000 (4 ledger rows). Rolls `ROLL-60-LIVE` LKR 39,600 and `ROLL-40-LIVE` LKR 26,400, both LKR 660 per yard. The same call again returned `duplicate: true` with those same row counts. A post into Wholesale Shop 1 returned 403.
