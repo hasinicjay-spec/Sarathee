@@ -56,6 +56,14 @@ export const SEED_USERS = [
 		warehouses: [WHOLESALE],
 		password: DEV_PASSWORD,
 	},
+	{
+		email: "seller@sarathee.local",
+		fullName: "Wholesale Seller",
+		canReceive: false,
+		canSell: true,
+		warehouses: [WHOLESALE],
+		password: DEV_PASSWORD,
+	},
 ];
 
 export class ReceiptError extends Error {

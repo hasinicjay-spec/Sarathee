@@ -31,6 +31,8 @@ A variant needs a unique SKU and a unique barcode. Lookup by that barcode return
 
 A supervisor can turn a new 60-yard roll and a new 40-yard roll into 20 jeans. Consuming 30 and 10 yards plus LKR 6,000 conversion leaves 30 yards on each roll, finished stock of LKR 32,400 (LKR 1,620 each), and no WIP. Twelve of those jeans can move to Wholesale Shop 1 in receipts of 10 and 2. The factory then holds 8 and the shop holds 12. `FR-1` is not one of those rolls.
 
+A wholesale seller can sell 6 of the shop's jeans on credit at LKR 2,700, collect LKR 10,000, and restock one return only after inspection. The credit is applied to the invoice. A retail clerk cannot open or export that invoice. The factory's 8 jeans and the two production rolls stay where they are.
+
 Checked on the temporary site. `FR-1` stayed 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows, before and after. New receipt `FR-3` is `ROLL-60-MAKE` and `ROLL-40-MAKE` at LKR 660 per yard. Work order `WO-1`, finished batch `FG-WO-1`, holds the trace for both roll ids. Factory on hand of that batch is 8, Wholesale Shop 1 is 12, and transit is 0. Repeating the 2-jean receipt did not post again.
 
 Checked after this deploy. `FR-1` is still 100 yards and LKR 66,000, with 2 stock rows and 4 ledger rows. A separate factory receipt put 20 yards on `ROLL-20-FACTORY`. Barcode `BCLIVE1` looks up `SKU-LIVE-1`. Dispatch `ST-1` left the factory at 0 and transit at 20. The retail clerk was refused. Receiving 15 then 5 left transit at 0 and Wholesale Shop 1 at 20. Repeating the 5-yard receipt stayed on those quantities.

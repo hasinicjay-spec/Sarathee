@@ -235,6 +235,11 @@ export function createMysqlStore(pool) {
 		async ensure() {
 			const statements = RECEIPT_SCHEMA.split(";").map((statement) => statement.trim()).filter(Boolean);
 			for (const statement of statements) await query(statement);
+			try {
+				await query("ALTER TABLE sarathee_user_role ADD COLUMN can_sell TINYINT NOT NULL DEFAULT 0");
+			} catch (error) {
+				if (!error || error.code !== "ER_DUP_FIELDNAME") throw error;
+			}
 		},
 		async findUserByEmail(email) {
 			const rows = await query("SELECT email, full_name, password_hash, can_receive FROM sarathee_user WHERE email = ?", [
@@ -242,13 +247,14 @@ export function createMysqlStore(pool) {
 			]);
 			if (!rows.length) return null;
 			const warehouses = await query("SELECT warehouse FROM sarathee_user_warehouse WHERE email = ?", [email]);
-			const roles = await query("SELECT can_manufacture FROM sarathee_user_role WHERE email = ?", [email]);
+			const roles = await query("SELECT can_manufacture, can_sell FROM sarathee_user_role WHERE email = ?", [email]);
 			return {
 				email: rows[0].email,
 				fullName: rows[0].full_name,
 				passwordHash: rows[0].password_hash,
 				canReceive: Boolean(rows[0].can_receive),
 				canManufacture: Boolean(roles[0] && roles[0].can_manufacture),
+				canSell: Boolean(roles[0] && roles[0].can_sell),
 				warehouses: warehouses.map((row) => row.warehouse),
 			};
 		},
@@ -269,9 +275,10 @@ export function createMysqlStore(pool) {
 			}
 			const role = await query("SELECT email FROM sarathee_user_role WHERE email = ?", [user.email]);
 			if (!role.length) {
-				await query("INSERT INTO sarathee_user_role (email, can_manufacture) VALUES (?, ?)", [
+				await query("INSERT INTO sarathee_user_role (email, can_manufacture, can_sell) VALUES (?, ?, ?)", [
 					user.email,
 					user.canManufacture ? 1 : 0,
+					user.canSell ? 1 : 0,
 				]);
 			}
 		},
@@ -361,6 +368,7 @@ export function createMemoryStore() {
 			passwordHash: row.password_hash,
 			canReceive: Boolean(row.can_receive),
 			canManufacture: Boolean(roles.find((item) => item.email === row.email)?.can_manufacture),
+			canSell: Boolean(roles.find((item) => item.email === row.email)?.can_sell),
 			warehouses: warehouses.filter((item) => item.email === row.email).map((item) => item.warehouse),
 		};
 	}
@@ -386,7 +394,11 @@ export function createMemoryStore() {
 				}
 			}
 			if (!roles.some((item) => item.email === user.email)) {
-				roles.push({ email: user.email, can_manufacture: user.canManufacture ? 1 : 0 });
+				roles.push({
+					email: user.email,
+					can_manufacture: user.canManufacture ? 1 : 0,
+					can_sell: user.canSell ? 1 : 0,
+				});
 			}
 		},
 		async createSession(email) {

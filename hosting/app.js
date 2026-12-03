@@ -8,6 +8,7 @@ import { verifyPassword, receiveRolls } from "./receipt.js";
 import { drainJobs, ensureJobs } from "./queue.js";
 import { createVariant, dispatchTransfer, lookupBarcode, receiveTransfer } from "./stock.js";
 import { releaseProduction, traceFinishedBatch } from "./production.js";
+import { collectPayment, downloadInvoice, inspectReturn, readInvoice, requestReturn, sellCredit } from "./sales.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const SESSION = "sarathee_sid";
@@ -37,7 +38,7 @@ function sendSession(res, req, token) {
 	);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null }) {
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null }) {
 	const app = express();
 	app.disable("x-powered-by");
 	app.set("trust proxy", 1);
@@ -144,6 +145,33 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, st
 		}
 		stockCall(req, res, (user, body) => releaseProduction(production, user, body));
 	});
+	function salesCall(req, res, fn) {
+		if (!sales) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		return stockCall(req, res, fn);
+	}
+
+	app.post("/api/method/sarathee_erp.api.sell_credit", (req, res) =>
+		salesCall(req, res, (user, body) => sellCredit(sales, user, body)),
+	);
+	app.post("/api/method/sarathee_erp.api.collect_payment", (req, res) =>
+		salesCall(req, res, (user, body) => collectPayment(sales, user, body)),
+	);
+	app.post("/api/method/sarathee_erp.api.request_return", (req, res) =>
+		salesCall(req, res, (user, body) => requestReturn(sales, user, body)),
+	);
+	app.post("/api/method/sarathee_erp.api.inspect_return", (req, res) =>
+		salesCall(req, res, (user, body) => inspectReturn(sales, user, body)),
+	);
+	app.post("/api/method/sarathee_erp.api.read_invoice", (req, res) =>
+		salesCall(req, res, (user, body) => readInvoice(sales, user, body.name)),
+	);
+	app.post("/api/method/sarathee_erp.api.download_invoice", (req, res) =>
+		salesCall(req, res, (user, body) => downloadInvoice(sales, user, body.name)),
+	);
+
 	app.post("/api/method/sarathee_erp.api.trace_finished_batch", (req, res) => {
 		if (!production) {
 			res.status(503).json({ message: "database unavailable" });
