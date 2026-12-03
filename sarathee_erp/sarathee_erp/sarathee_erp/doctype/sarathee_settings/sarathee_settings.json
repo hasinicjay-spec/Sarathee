@@ -1,0 +1,115 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "operating_company",
+  "fabric_item",
+  "default_supplier",
+  "default_receiving_warehouse",
+  "column_break_settings",
+  "freight_account",
+  "usd_price_list",
+  "country",
+  "currency",
+  "timezone",
+  "section_later",
+  "intercompany_enabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "operating_company",
+   "fieldtype": "Link",
+   "label": "Operating Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fabric_item",
+   "fieldtype": "Link",
+   "label": "Fabric Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "default_supplier",
+   "fieldtype": "Link",
+   "label": "Default Supplier",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "default_receiving_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Receiving Location",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "column_break_settings",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "freight_account",
+   "fieldtype": "Link",
+   "label": "Freight Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "usd_price_list",
+   "fieldtype": "Link",
+   "label": "USD Buying Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Data",
+   "label": "Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Data",
+   "label": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "timezone",
+   "fieldtype": "Data",
+   "label": "Timezone",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_later",
+   "fieldtype": "Section Break",
+   "label": "Another company later"
+  },
+  {
+   "default": "0",
+   "description": "Phase 1 keeps a single operating company. ERPNext can hold a second Company record later. Intercompany journals are not posted.",
+   "fieldname": "intercompany_enabled",
+   "fieldtype": "Check",
+   "label": "Intercompany Enabled",
+   "read_only": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Sarathee Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "Director",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "User Administrator",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

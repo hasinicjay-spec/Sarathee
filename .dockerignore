@@ -1,0 +1,9 @@
+.git
+**/.git
+**/node_modules
+**/__pycache__
+**/*.pyc
+.env
+sites
+logs
+*.log

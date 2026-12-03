@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #f7f4ee;
+  color: #1c1915;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+#app {
+  min-height: 100vh;
+}

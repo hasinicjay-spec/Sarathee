@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "idempotency_key",
+  "company",
+  "supplier",
+  "warehouse",
+  "posting_date",
+  "column_break_rates",
+  "rate_per_yard_usd",
+  "exchange_rate",
+  "freight_lkr",
+  "total_yards",
+  "material_value_lkr",
+  "section_links",
+  "purchase_receipt",
+  "landed_cost_voucher",
+  "audit_log",
+  "section_rolls",
+  "rolls",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Idempotency Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Location",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_rates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rate_per_yard_usd",
+   "fieldtype": "Float",
+   "label": "Rate per Yard (USD)",
+   "precision": "6",
+   "reqd": 1
+  },
+  {
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate (LKR per USD)",
+   "precision": "6",
+   "reqd": 1
+  },
+  {
+   "fieldname": "freight_lkr",
+   "fieldtype": "Currency",
+   "label": "Freight (LKR)",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "total_yards",
+   "fieldtype": "Float",
+   "label": "Total Yards",
+   "read_only": 1
+  },
+  {
+   "fieldname": "material_value_lkr",
+   "fieldtype": "Currency",
+   "label": "Material Value (LKR)",
+   "options": "LKR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_links",
+   "fieldtype": "Section Break",
+   "label": "Ledgers"
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "fieldtype": "Link",
+   "label": "Purchase Receipt",
+   "options": "Purchase Receipt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "landed_cost_voucher",
+   "fieldtype": "Link",
+   "label": "Landed Cost Voucher",
+   "options": "Landed Cost Voucher",
+   "read_only": 1
+  },
+  {
+   "fieldname": "audit_log",
+   "fieldtype": "Link",
+   "label": "Audit Log",
+   "options": "Fabric Receipt Audit Log",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_rolls",
+   "fieldtype": "Section Break",
+   "label": "Rolls"
+  },
+  {
+   "fieldname": "rolls",
+   "fieldtype": "Table",
+   "label": "Rolls",
+   "options": "Fabric Receipt Roll",
+   "reqd": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Fabric Receipt",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Clerk",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchasing Officer",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Director"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "User Administrator"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

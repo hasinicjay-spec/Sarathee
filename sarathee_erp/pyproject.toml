@@ -1,0 +1,17 @@
+[project]
+name = "sarathee_erp"
+authors = [{ name = "Sarathee Denim", email = "dev@sarathee.local" }]
+description = "Sarathee Denim staff tools on ERPNext"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core>=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.60.0,<17.0.0"
+erpnext = ">=16.50.0,<17.0.0"
+hrms = ">=16.50.0,<17.0.0"
