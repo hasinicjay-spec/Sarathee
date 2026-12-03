@@ -144,15 +144,31 @@ def queue_message(reference_doctype, reference_name, event, phone, language, cus
 		frappe.db.set_value(reference_doctype, reference_name, "notification", doc.name)
 	if doc.status == "queued":
 		def _later(message_name=doc.name):
-			frappe.enqueue(
-				"sarathee_erp.sms.deliver",
-				queue="short",
-				message_name=message_name,
-				enqueue_after_commit=True,
-			)
+			# The row is already queued. Redis is optional: Hostinger cron calls drain.
+			try:
+				frappe.enqueue(
+					"sarathee_erp.sms.deliver",
+					queue="short",
+					message_name=message_name,
+					enqueue_after_commit=True,
+				)
+			except Exception:
+				frappe.logger("sarathee_erp").info("SMS %s stays queued for cron", message_name)
 
 		frappe.db.after_commit.add(_later)
 	return doc.name
+
+
+def drain(limit=20):
+	"""Send queued messages and resolve ambiguous ones. A cron tick is enough."""
+	names = frappe.get_all(
+		"Sms Message",
+		filters={"status": ("in", ("queued", "ambiguous"))},
+		pluck="name",
+		limit_page_length=cint(limit) or 20,
+		order_by="creation asc",
+	)
+	return [deliver(name) for name in names]
 
 
 def deliver(message_name):

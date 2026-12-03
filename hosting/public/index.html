@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sarathee Denim — fabric receipt</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; color: #1c1917; }
+    form, section { border: 1px solid #d6d3d1; padding: 1rem; margin: 1rem 0; }
+    label { display: block; margin: 0.5rem 0; }
+    input, button { font: inherit; }
+    button { margin-right: 0.5rem; }
+    pre { background: #f5f5f4; padding: 1rem; overflow: auto; white-space: pre-wrap; }
+    .muted { color: #57534e; }
+  </style>
+</head>
+<body>
+  <h1>Sarathee Denim</h1>
+  <p class="muted">Fabric receipt on the temporary Hostinger site. saratheedenim.com is unchanged.</p>
+  <p id="session">Not signed in.</p>
+
+  <form id="login">
+    <h2>Sign in</h2>
+    <label>Email <input name="usr" type="email" autocomplete="username" required value="clerk@sarathee.local"></label>
+    <label>Password <input name="pwd" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+    <button type="button" id="outsider">Sign in as outsider</button>
+    <button type="button" id="factory">Sign in as factory</button>
+    <button type="button" id="wholesale">Sign in as wholesale</button>
+  </form>
+
+  <form id="variant">
+    <h2>Variant</h2>
+    <label>SKU <input name="sku" value="SKU-LIVE-1"></label>
+    <label>Barcode <input name="barcode" value="BCLIVE1"></label>
+    <button type="submit">Save variant</button>
+    <button type="button" id="lookup">Look up barcode</button>
+  </form>
+
+  <form id="receipt">
+    <h2>Receive fabric</h2>
+    <label>Idempotency key <input name="idempotency_key" required value="hostinger-phase1-100yd"></label>
+    <label>Supplier <input name="supplier" value="Sample Denim Mill"></label>
+    <label>Warehouse <input name="warehouse" value="Retail Shop"></label>
+    <label>Roll 60 yards <input name="roll60" value="ROLL-60-LIVE"></label>
+    <label>Roll 40 yards <input name="roll40" value="ROLL-40-LIVE"></label>
+    <label>USD per yard <input name="rate_per_yard_usd" value="2"></label>
+    <label>LKR per USD <input name="exchange_rate" value="300"></label>
+    <label>Freight LKR <input name="freight_lkr" value="6000"></label>
+    <button type="submit">Post receipt</button>
+    <button type="button" id="again">Post the same receipt again</button>
+  </form>
+
+  <section>
+    <h2>Result</h2>
+    <pre id="result">Nothing posted yet.</pre>
+  </section>
+
+  <script>
+    const result = document.getElementById("result");
+    const session = document.getElementById("session");
+    const login = document.getElementById("login");
+    const variant = document.getElementById("variant");
+    const receipt = document.getElementById("receipt");
+
+    function show(value) {
+      result.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    }
+
+    async function refreshSession() {
+      const response = await fetch("/api/method/sarathee_erp.api.get_session_context", { credentials: "same-origin" });
+      const body = await response.json();
+      const message = body.message || {};
+      session.textContent = message.signed_in
+        ? `Signed in as ${message.user}. Can receive: ${message.can_receive ? "yes" : "no"}.`
+        : "Not signed in.";
+    }
+
+    async function signIn(email) {
+      const body = new URLSearchParams({ usr: email, pwd: login.pwd.value });
+      const response = await fetch("/api/method/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body,
+      });
+      show({ status: response.status, body: await response.json() });
+      await refreshSession();
+    }
+
+    login.addEventListener("submit", (event) => {
+      event.preventDefault();
+      signIn(login.usr.value);
+    });
+    document.getElementById("outsider").addEventListener("click", () => signIn("outsider@sarathee.local"));
+    document.getElementById("factory").addEventListener("click", () => {
+      login.usr.value = "factory@sarathee.local";
+      signIn("factory@sarathee.local");
+    });
+    document.getElementById("wholesale").addEventListener("click", () => {
+      login.usr.value = "wholesale@sarathee.local";
+      signIn("wholesale@sarathee.local");
+    });
+    variant.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const response = await fetch("/api/method/sarathee_erp.api.create_style_variant", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ sku: variant.sku.value, barcode: variant.barcode.value, size: "M", colour: "Indigo", wash: "Rinse", fit: "Slim", length: "Regular" }),
+      });
+      show({ status: response.status, body: await response.json() });
+    });
+    document.getElementById("lookup").addEventListener("click", async () => {
+      const response = await fetch("/api/method/sarathee_erp.api.lookup_barcode", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ barcode: variant.barcode.value }),
+      });
+      show({ status: response.status, body: await response.json() });
+    });
+
+    function payload() {
+      return {
+        idempotency_key: receipt.idempotency_key.value,
+        supplier: receipt.supplier.value,
+        warehouse: receipt.warehouse.value,
+        rolls: [
+          { roll_id: receipt.roll60.value, length_yards: 60 },
+          { roll_id: receipt.roll40.value, length_yards: 40 },
+        ],
+        rate_per_yard_usd: Number(receipt.rate_per_yard_usd.value),
+        exchange_rate: Number(receipt.exchange_rate.value),
+        freight_lkr: Number(receipt.freight_lkr.value),
+      };
+    }
+
+    async function postReceipt() {
+      const response = await fetch("/api/method/sarathee_erp.api.receive_rolls", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      show({ status: response.status, body: await response.json() });
+    }
+
+    receipt.addEventListener("submit", (event) => {
+      event.preventDefault();
+      postReceipt();
+    });
+    document.getElementById("again").addEventListener("click", postReceipt);
+    refreshSession();
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 #!/bin/bash
-# HTTPS front door. Certificates are mounted at /certs. The process stops if they are missing.
+# Local TLS check for a container. Hostinger Business terminates HTTPS itself.
+# This script is not the production deploy.
 set -euo pipefail
 
 if [[ ! -s /certs/fullchain.pem || ! -s /certs/privkey.pem ]]; then
