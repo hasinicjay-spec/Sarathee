@@ -46,7 +46,7 @@ Phase 1 has 5 tests, phase 2 has 9, phase 3 has 2, and phase 4 adds 5.
 
 ### Not in this slice
 
-Payroll, POS hardware, a live TextIt account, and a live deploy. The original invoice document can still show LKR 6,200 outstanding after the return while the credit note shows LKR 2,700 the other way; the debtors account, which is the customer balance, nets to LKR 3,500. The camera button was not tried on a physical camera.
+Payroll and a live deploy. The LKR 2,700 return is allocated to the sales invoice, so that invoice's outstanding is LKR 3,500 and the credit note is fully allocated. Debtors for those documents also net to LKR 3,500. The camera button was not tried on a physical camera.
 
 ## Phase 3 — manufacturing
 

@@ -256,6 +256,7 @@ def inspect_return(idempotency_key, sales_return, decision):
 		credit.posting_date = today()
 		credit.insert(ignore_permissions=True)
 		credit.submit()
+		_allocate_return_credit(credit, ticket.sales_invoice)
 		row.stock_entry = entry.name
 		row.credit_note = credit.name
 		row.status = "Resellable"
@@ -639,6 +640,50 @@ def _payment(party, invoice, amount, paid_to, reference_no, reference_text, dedu
 	doc.insert(ignore_permissions=True)
 	doc.submit()
 	return doc
+
+
+def _allocate_return_credit(credit, invoice_name):
+	"""Apply the return credit to the original invoice so neither document stays open for that amount."""
+	credit.reload()
+	amount = abs(flt(credit.outstanding_amount))
+	if amount <= 0.01:
+		return None
+	debtors = _account("Debtors")
+	invoice = frappe.get_doc("Sales Invoice", invoice_name)
+	journal = frappe.get_doc(
+		{
+			"doctype": "Journal Entry",
+			"naming_series": "ACC-JV-.YYYY.-",
+			"voucher_type": "Credit Note",
+			"posting_date": today(),
+			"company": COMPANY,
+			"user_remark": f"Allocate {credit.name} to {invoice.name}",
+			"accounts": [
+				{
+					"account": debtors,
+					"party_type": "Customer",
+					"party": invoice.customer,
+					"credit_in_account_currency": amount,
+					"reference_type": "Sales Invoice",
+					"reference_name": invoice.name,
+					"cost_center": _cost_center(),
+				},
+				{
+					"account": debtors,
+					"party_type": "Customer",
+					"party": invoice.customer,
+					"debit_in_account_currency": amount,
+					"reference_type": "Sales Invoice",
+					"reference_name": credit.name,
+					"cost_center": _cost_center(),
+				},
+			],
+		}
+	)
+	journal.flags.ignore_mandatory = True
+	journal.insert(ignore_permissions=True)
+	journal.submit()
+	return journal.name
 
 
 def _inspection(delivery_note, decision):

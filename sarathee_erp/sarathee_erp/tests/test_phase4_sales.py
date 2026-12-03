@@ -117,7 +117,8 @@ class TestPhase4Sales(IntegrationTestCase):
 		self.assertEqual(self._batch_qty(stock["batch"], self.transit), 0)
 		invoice = frappe.get_doc("Sales Invoice", sold["sales_invoice"])
 		credit = frappe.get_doc("Sales Invoice", restocked["credit_note"])
-		self.assertEqual(flt(invoice.outstanding_amount, 2) + flt(credit.outstanding_amount, 2), 3500)
+		self.assertEqual(flt(invoice.outstanding_amount, 2), 3500)
+		self.assertEqual(flt(credit.outstanding_amount, 2), 0)
 		vouchers = [
 			sold["delivery_note"],
 			sold["sales_invoice"],
