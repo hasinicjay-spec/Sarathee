@@ -1,0 +1,79 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "from_uom",
+  "to_uom",
+  "factor",
+  "conversion_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_uom",
+   "fieldtype": "Link",
+   "label": "From UOM",
+   "options": "UOM",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_uom",
+   "fieldtype": "Link",
+   "label": "To UOM",
+   "options": "UOM",
+   "reqd": 1
+  },
+  {
+   "fieldname": "factor",
+   "fieldtype": "Float",
+   "label": "Factor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "conversion_key",
+   "fieldtype": "Data",
+   "label": "Key",
+   "unique": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Material Conversion",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Clerk",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchasing Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Director"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash"
+}

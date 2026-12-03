@@ -1,0 +1,192 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "idempotency_key",
+  "company",
+  "supplier",
+  "warehouse",
+  "currency",
+  "exchange_rate",
+  "material_lkr",
+  "freight",
+  "insurance",
+  "duty",
+  "clearance",
+  "inland_transport",
+  "recoverable_tax",
+  "allocation",
+  "container_no",
+  "packing_list",
+  "bill_of_lading",
+  "customs_reference",
+  "clearing_agent",
+  "eta",
+  "purchase_receipt",
+  "landed_cost_voucher"
+ ],
+ "fields": [
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate"
+  },
+  {
+   "fieldname": "material_lkr",
+   "fieldtype": "Currency",
+   "label": "Material (LKR)",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "freight",
+   "fieldtype": "Currency",
+   "label": "Freight",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "insurance",
+   "fieldtype": "Currency",
+   "label": "Insurance",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "duty",
+   "fieldtype": "Currency",
+   "label": "Duty",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "clearance",
+   "fieldtype": "Currency",
+   "label": "Clearance",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "inland_transport",
+   "fieldtype": "Currency",
+   "label": "Inland Transport",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "recoverable_tax",
+   "fieldtype": "Currency",
+   "label": "Recoverable Tax",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "allocation",
+   "fieldtype": "Data",
+   "label": "Allocation"
+  },
+  {
+   "fieldname": "container_no",
+   "fieldtype": "Data",
+   "label": "Container"
+  },
+  {
+   "fieldname": "packing_list",
+   "fieldtype": "Data",
+   "label": "Packing List"
+  },
+  {
+   "fieldname": "bill_of_lading",
+   "fieldtype": "Data",
+   "label": "Bill of Lading"
+  },
+  {
+   "fieldname": "customs_reference",
+   "fieldtype": "Data",
+   "label": "Customs Reference"
+  },
+  {
+   "fieldname": "clearing_agent",
+   "fieldtype": "Data",
+   "label": "Clearing Agent"
+  },
+  {
+   "fieldname": "eta",
+   "fieldtype": "Date",
+   "label": "ETA"
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "fieldtype": "Link",
+   "label": "Purchase Receipt",
+   "options": "Purchase Receipt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "landed_cost_voucher",
+   "fieldtype": "Link",
+   "label": "Landed Cost Voucher",
+   "options": "Landed Cost Voucher",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Import Shipment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Clerk",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchasing Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Director"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash"
+}

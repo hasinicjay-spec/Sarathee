@@ -1,0 +1,99 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "idempotency_key",
+  "purchase_receipt",
+  "landed_cost_voucher",
+  "amount",
+  "remaining_before",
+  "remaining_after",
+  "issued_before",
+  "issued_after"
+ ],
+ "fields": [
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "fieldtype": "Link",
+   "label": "Purchase Receipt",
+   "options": "Purchase Receipt",
+   "reqd": 1
+  },
+  {
+   "fieldname": "landed_cost_voucher",
+   "fieldtype": "Link",
+   "label": "Landed Cost Voucher",
+   "options": "Landed Cost Voucher",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "remaining_before",
+   "fieldtype": "Currency",
+   "label": "Remaining Before",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "remaining_after",
+   "fieldtype": "Currency",
+   "label": "Remaining After",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "issued_before",
+   "fieldtype": "Currency",
+   "label": "Issued Before",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "issued_after",
+   "fieldtype": "Currency",
+   "label": "Issued After",
+   "options": "LKR"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Late Freight",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Clerk",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchasing Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Director"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash"
+}

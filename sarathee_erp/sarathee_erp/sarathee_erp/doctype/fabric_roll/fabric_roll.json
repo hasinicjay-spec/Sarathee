@@ -1,0 +1,180 @@
+{
+ "actions": [],
+ "autoname": "field:roll_id",
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "roll_id",
+  "supplier",
+  "shipment",
+  "dye_lot",
+  "width",
+  "specification",
+  "weight_kg",
+  "item_code",
+  "uom",
+  "column_break_roll",
+  "original_length",
+  "remaining_length",
+  "warehouse",
+  "company",
+  "section_cost",
+  "cost",
+  "cost_per_yard",
+  "batch",
+  "fabric_receipt"
+ ],
+ "fields": [
+  {
+   "fieldname": "roll_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Roll ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "shipment",
+   "fieldtype": "Data",
+   "label": "Shipment"
+  },
+  {
+   "fieldname": "dye_lot",
+   "fieldtype": "Data",
+   "label": "Dye / Shade Lot"
+  },
+  {
+   "fieldname": "width",
+   "fieldtype": "Float",
+   "label": "Width"
+  },
+  {
+   "fieldname": "specification",
+   "fieldtype": "Small Text",
+   "label": "Specification"
+  },
+  {
+   "fieldname": "weight_kg",
+   "fieldtype": "Float",
+   "label": "Weight (Kg)"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_roll",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "original_length",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Original Length (Yard)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "remaining_length",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Remaining Length (Yard)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Location",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "section_cost",
+   "fieldtype": "Section Break",
+   "label": "Cost"
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "label": "Landed Cost (LKR)",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "cost_per_yard",
+   "fieldtype": "Currency",
+   "label": "Cost per Yard (LKR)",
+   "options": "LKR"
+  },
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "label": "Batch",
+   "options": "Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fabric_receipt",
+   "fieldtype": "Link",
+   "label": "Fabric Receipt",
+   "options": "Fabric Receipt",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Fabric Roll",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Stock Clerk"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Purchasing Officer"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Director",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "User Administrator"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "roll_id",
+ "track_changes": 1
+}

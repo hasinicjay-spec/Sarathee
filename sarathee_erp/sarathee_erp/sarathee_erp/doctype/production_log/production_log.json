@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "work_order",
+  "operation",
+  "actual_usage",
+  "remnant_qty",
+  "shrinkage_qty",
+  "defects",
+  "seconds_qty",
+  "scrap_qty",
+  "rework_qty",
+  "partial_qty",
+  "recorded_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "work_order",
+   "fieldtype": "Link",
+   "label": "Work Order",
+   "options": "Work Order",
+   "reqd": 1
+  },
+  {
+   "fieldname": "operation",
+   "fieldtype": "Data",
+   "label": "Operation",
+   "reqd": 1
+  },
+  {
+   "fieldname": "actual_usage",
+   "fieldtype": "Float",
+   "label": "Actual Usage"
+  },
+  {
+   "fieldname": "remnant_qty",
+   "fieldtype": "Float",
+   "label": "Remnant"
+  },
+  {
+   "fieldname": "shrinkage_qty",
+   "fieldtype": "Float",
+   "label": "Shrinkage"
+  },
+  {
+   "fieldname": "defects",
+   "fieldtype": "Float",
+   "label": "Defects"
+  },
+  {
+   "fieldname": "seconds_qty",
+   "fieldtype": "Float",
+   "label": "Seconds"
+  },
+  {
+   "fieldname": "scrap_qty",
+   "fieldtype": "Float",
+   "label": "Scrap"
+  },
+  {
+   "fieldname": "rework_qty",
+   "fieldtype": "Float",
+   "label": "Rework"
+  },
+  {
+   "fieldname": "partial_qty",
+   "fieldtype": "Float",
+   "label": "Partial Qty"
+  },
+  {
+   "fieldname": "recorded_by",
+   "fieldtype": "Link",
+   "label": "Recorded By",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-03 00:00:00.000000",
+ "module": "Sarathee ERP",
+ "name": "Production Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "print": 1,
+   "role": "Production Supervisor"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "role": "Operator"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}
