@@ -4,11 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import express from "express";
 
-import { verifyPassword, receiveRolls } from "./receipt.js";
+import { ReceiptError, verifyPassword, receiveRolls } from "./receipt.js";
 import { drainJobs, ensureJobs } from "./queue.js";
 import { createVariant, dispatchTransfer, lookupBarcode, receiveTransfer } from "./stock.js";
 import { releaseProduction, traceFinishedBatch } from "./production.js";
 import { collectPayment, downloadInvoice, inspectReturn, readInvoice, requestReturn, sellCredit } from "./sales.js";
+import { approvePayroll, closeOvernightShift, downloadPayslip, payAbsorbedLabour, preparePayroll, previewApit, punch } from "./payroll.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const SESSION = "sarathee_sid";
@@ -38,7 +39,7 @@ function sendSession(res, req, token) {
 	);
 }
 
-export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null }) {
+export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, store = null, stock = null, production = null, sales = null, payroll = null }) {
 	const app = express();
 	app.disable("x-powered-by");
 	app.set("trust proxy", 1);
@@ -171,6 +172,30 @@ export function createApp({ query, cronToken = "", textitKey = "", fetchImpl, st
 	app.post("/api/method/sarathee_erp.api.download_invoice", (req, res) =>
 		salesCall(req, res, (user, body) => downloadInvoice(sales, user, body.name)),
 	);
+
+	function payrollCall(req, res, fn) {
+		if (!payroll) {
+			res.status(503).json({ message: "database unavailable" });
+			return;
+		}
+		return stockCall(req, res, fn);
+	}
+	app.post("/api/method/sarathee_erp.api.punch", (req, res) => payrollCall(req, res, (user, body) => punch(payroll, user, body)));
+	app.post("/api/method/sarathee_erp.api.close_overnight_shift", (req, res) => payrollCall(req, res, (user, body) => closeOvernightShift(payroll, user, body)));
+	app.post("/api/method/sarathee_erp.api.prepare_payroll", (req, res) => payrollCall(req, res, (user, body) => preparePayroll(payroll, user, body)));
+	app.post("/api/method/sarathee_erp.api.approve_payroll", (req, res) => payrollCall(req, res, (user, body) => approvePayroll(payroll, user, body)));
+	app.post("/api/method/sarathee_erp.api.preview_apit", (req, res) => {
+		if (!req.body) {
+			res.status(401).json({ message: "Sign in to preview APIT." });
+			return;
+		}
+		payrollCall(req, res, async (user) => {
+			if (!user) throw new ReceiptError("Sign in to preview APIT.", 401);
+			return previewApit(req.body.monthly_profits);
+		});
+	});
+	app.post("/api/method/sarathee_erp.api.download_payslip", (req, res) => payrollCall(req, res, (user, body) => downloadPayslip(payroll, user, body.salary_slip)));
+	app.post("/api/method/sarathee_erp.api.pay_absorbed_labour", (req, res) => payrollCall(req, res, (user, body) => payAbsorbedLabour(payroll, user, body)));
 
 	app.post("/api/method/sarathee_erp.api.trace_finished_batch", (req, res) => {
 		if (!production) {

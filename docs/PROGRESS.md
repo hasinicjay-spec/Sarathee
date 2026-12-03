@@ -8,7 +8,7 @@ Hasini did not buy a VPS. Order `1009843955` (`hostinger_business_v3`) already i
 
 Pins: Node.js 22, Express 4.22.3, mysql2 3.26.1. The database is the plan MySQL at `127.0.0.1`. Background work is the `sarathee_job` table plus cron, and `sarathee_erp.sms.drain` on the local Frappe site. `docker-compose.production.yml` is removed.
 
-`cd hosting && npm test` covers ping, the queue, sign-in, the 100-yard fabric receipt, unique barcodes, the 20-yard transfer, 20 jeans at LKR 1,620, and the wholesale credit sale. The Frappe suite is still `docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp`. That local stack keeps Redis because Frappe requires it. The staff flows do not run on the temporary site. See `docs/go-live.md`.
+`cd hosting && npm test` covers ping, the queue, sign-in, the 100-yard fabric receipt, unique barcodes, the 20-yard transfer, 20 jeans at LKR 1,620, the wholesale credit sale, and payroll. The Frappe suite is still `docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp`. That local stack keeps Redis because Frappe requires it. The staff flows do not run on the temporary site. See `docs/go-live.md`.
 
 ## Phase 6 — operations and go-live prep
 
