@@ -1,18 +1,26 @@
 # Sarathee Denim ERP — progress
 
+## Hostinger Business
+
+Status: the temporary site is the deploy target. https://saratheedenim.com is unchanged.
+
+Hasini did not buy a VPS. Order `1009843955` (`hostinger_business_v3`) already includes Node.js, MySQL, cron, files, Git, and SSL. It does not include Docker, Redis, or a Python application runtime. Production is `hosting/` on https://efficient-plum-gazelle-93.hostingersite.com. At 23:15 Asia/Colombo on 3 Dec 2026, `GET /api/method/ping` returned HTTPS 200 with `database` `ok`. The database name is `u718580638_sarathee`.
+
+Pins: Node.js 22, Express 4.22.3, mysql2 3.26.1. The database is the plan MySQL at `127.0.0.1`. Background work is the `sarathee_job` table plus cron, and `sarathee_erp.sms.drain` on the local Frappe site. `docker-compose.production.yml` is removed.
+
+`cd hosting && npm test` covers ping and the queue. The Frappe suite is still `docker compose exec backend bench --site sarathee.localhost run-tests --app sarathee_erp`. That local stack keeps Redis because Frappe requires it. The staff flows do not run on the temporary site. See `docs/go-live.md`.
+
 ## Phase 6 — operations and go-live prep
 
-Status: local. Staging is not verified. Production is not verified.
+Status: local Frappe checks. The production target has moved to the Hostinger Business section above.
 
-Phase 6 is on branch `cursor/phase6-ops-golive-3df1`. It starts from the phase 5 head. It does not add commits to the earlier phase branches. Versions stay ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24.
+Phase 6 is on branch `cursor/phase6-ops-golive-3df1`. It starts from the phase 5 head. It does not add commits to the earlier phase branches. The local test image stays ERPNext 16.61.0, Frappe 16.62.0 inside that image, Frappe HR 16.60.1, MariaDB 11.8.10, and Redis 6.2.24.
 
-DNS was not changed. No hosting was bought. https://saratheedenim.com and its email records were not replaced. The app was not published to a new public URL. Hostinger MCP is not in this project's tool list, and this environment has no Hostinger tools. No plan price, server size, or DNS result is recorded.
+DNS for saratheedenim.com was not changed. No hosting was bought.
 
 ### What works
 
-`docker-compose.production.yml` runs web (HTTPS), MariaDB, Redis cache, Redis queue, the gunicorn backend, both workers, and the scheduler. Sites, logs, the database, the Redis queue, and a backup directory are volumes. Health checks cover the database, Redis, the backend, both workers, the scheduler, and web. Web terminates HTTPS with certificates mounted at `/certs` and refuses to start if `fullchain.pem` or `privkey.pem` is missing. Passwords and `TEXTIT_API_KEY` come from the environment.
-
-Backup and restore, on the local stack:
+Backup and restore, on the local Frappe stack:
 
 ```bash
 ./scripts/restore-check.sh
@@ -302,8 +310,9 @@ Phase 1 also sets up:
 | MariaDB | 11.8.10, digest pinned in `docker-compose.yml` |
 | Redis | 6.2.24, digest pinned in `docker-compose.yml` |
 | Staff UI | Vue 3.5, Vite 6, Frappe UI 1.2.0, Tailwind 3.4 |
+| Hostinger process | Node.js 22, Express 4.22.3, mysql2 3.26.1, plan MySQL, cron |
 
-The image also runs Python 3.14 and Bench 5.31. Gunicorn, a websocket, a short worker, a long worker, and the scheduler are all services in `docker-compose.yml`.
+The table's image row is the local Frappe test stack. The image also runs Python 3.14 and Bench 5.31. Gunicorn, a websocket, a short worker, a long worker, and the scheduler are services in `docker-compose.yml` for those tests. The Hostinger process does not run them.
 
 ## Commands
 

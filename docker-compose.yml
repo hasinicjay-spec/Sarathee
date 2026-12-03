@@ -1,4 +1,6 @@
-# Local Sarathee Denim stack.
+# Local Frappe test stack only. Production is hosting/ on Hostinger Business:
+# Node.js 22, the plan MySQL, and cron. This file still runs Redis because
+# Frappe's own cache and queue require it. Do not deploy this compose file.
 # MariaDB 11.8.10 and Redis 6.2.24 are pinned by digest.
 name: sarathee
 

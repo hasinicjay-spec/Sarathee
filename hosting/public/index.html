@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sarathee Denim</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; color: #1c1917; }
+    code { font-family: ui-monospace, monospace; }
+    pre { background: #f5f5f4; padding: 1rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Sarathee Denim</h1>
+  <p>This temporary Hostinger hostname runs the Business-plan process: Node.js, the plan MySQL, and cron. It does not replace <a href="https://saratheedenim.com">saratheedenim.com</a>.</p>
+  <p>Health check: <code>GET /api/method/ping</code></p>
+  <pre id="health">Checking the database…</pre>
+  <script>
+    fetch("/api/method/ping", { headers: { Accept: "application/json" } })
+      .then(async (response) => {
+        const body = await response.json();
+        document.getElementById("health").textContent = response.status + " " + JSON.stringify(body);
+      })
+      .catch(() => {
+        document.getElementById("health").textContent = "The health check did not return JSON.";
+      });
+  </script>
+</body>
+</html>

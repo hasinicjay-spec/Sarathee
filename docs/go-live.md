@@ -1,55 +1,48 @@
-# Go-live checklist
+# Go-live on Hostinger Business
 
-Cutover waits for Hasini’s approval. This checklist does not change DNS, buy hosting, or replace https://saratheedenim.com or its email records.
+Hasini chose not to buy a VPS. Production is the Business Web Hosting plan already on the account (order `1009843955`, `hostinger_business_v3`). Nothing new was purchased.
 
-## What was not done
+The temporary site is https://efficient-plum-gazelle-93.hostingersite.com. Datacenter `boston`, the first datacenter the plan offered. Account username `u718580638`.
 
-- DNS was not changed.
-- No hosting plan was purchased. No plan price or server size is recorded, because none was chosen.
-- https://saratheedenim.com was not replaced, and its email records were not changed.
-- The app was not published to a new public URL.
-- Hostinger MCP is not in this project's tool list, and this environment has no Hostinger tools. Nothing was sent to Hostinger.
-- Staging is not verified.
-- Production is not verified.
+https://saratheedenim.com was not pointed here. Its DNS still serves Shopify, including `www` CNAME `shops.myshopify.com`. The zone has no MX and no TXT records. None were added or removed.
 
-## Local, done on this machine
+## What this plan runs
 
-- [x] Production compose file: `docker-compose.production.yml` (web, MariaDB, Redis, queue workers, scheduler, persistent volumes, health checks).
-- [x] HTTPS termination reads mounted certificates and refuses to start when they are missing.
-- [x] Secrets are environment variables. The compose file and the git history do not hold a production password or a TextIt key.
-- [x] Local backup and restore, documented below. The checked invoice was still LKR 3,500 after restore.
-- [x] Encrypted off-host backup config fails closed when the destination is unset. No backup was sent to a third party.
-- [x] Barcode timing recorded in `docs/performance.md`.
-- [x] Permission matrix, staff guide, and this checklist.
-- [x] Owner navigation is hidden unless the server would allow that login.
-- [x] `bench --site sarathee.localhost run-tests --app sarathee_erp` is green.
+`hosting/` is an Express process.
 
-## Before any cutover
+| Piece | Pin |
+| --- | --- |
+| Node.js | 22 (plan build setting; `engines` is `22.x`) |
+| Express | 4.22.3 |
+| mysql2 | 3.26.1 |
+| Database | the plan MySQL, host `127.0.0.1`, port 3306 |
+| Queue | table `sarathee_job`, drained by cron, not a resident worker |
+| HTTPS | the platform certificate on the `*.hostingersite.com` name |
 
-- [ ] Hasini approves the cutover in writing.
-- [ ] A hosting provider and a server size are chosen by Hasini. Do not invent them here.
-- [ ] TLS certificates for the chosen name are mounted at `TLS_CERT_DIR` as `fullchain.pem` and `privkey.pem`.
-- [ ] `SITE_NAME`, `ADMIN_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and `TEXTIT_API_KEY` are set in the server environment, not in git.
-- [ ] `SITE_NAME` is not switched to saratheedenim.com until DNS is a separate, approved change.
-- [ ] `SARATHEE_PRODUCTION=1` is set by `docker-compose.production.yml`. Confirm `developer_mode` is off.
-- [ ] Restore a backup onto the new machine and read the invoice outstanding before serving staff.
-- [ ] Repeat the barcode measurement on that machine. The numbers in `docs/performance.md` are from the build VM.
-- [ ] Decide the off-host destination and passphrase. Until `BACKUP_DESTINATION` is a real approved target, leave it empty. The script will refuse to copy.
-- [ ] Staging is exercised by the people who will use it. It is not verified in this slice.
-- [ ] Only then is production verified. It is not verified in this slice.
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DATABASE_URL` are written by the plan. The password is not in git. `CRON_TOKEN` and `TEXTIT_API_KEY` are environment variables on the website. An empty `TEXTIT_API_KEY` leaves SMS rows queued and sends nothing.
 
-## Backup and restore command
+Cron calls `POST /internal/cron/drain` with `X-Cron-Token`. The same idea in the Frappe app is `sarathee_erp.sms.drain`, for the local test site. The plan cannot run `bench`.
 
-From the repository, against the local stack:
+Health check: `GET /api/method/ping`. Checked at 23:15 Asia/Colombo on 3 Dec 2026: HTTPS 200, `{"message":"pong","database":"ok","queue":"cron","redis":false}`. HTTP redirects to HTTPS. The plan certificate is active and the HTTPS redirect is on. Cron runs every 5 minutes and the drain call returned `{"ok":true,"results":[]}`.
 
-```bash
-./scripts/restore-check.sh
-```
+The database is `u718580638_sarathee` (user `u718580638_sarathee`, limit 3072 MB). The Node process reads `DB_HOST` from the environment. That value is not the external `srv2183.hstgr.io` hostname, and no remote access rule was added.
 
-That dumps `sarathee.localhost`, restores the dump into a new MariaDB volume, and prints `ACC-SINV-2026-00041`. The outstanding amount has to be `3500`. The temporary volume is removed when the script exits.
+## What this plan cannot run
 
-Encrypt a backup only after a destination is set. With the shipped config, this stops before any copy:
+- Frappe, ERPNext, and Frappe HR. The staff flows (receipts, stock, manufacturing, sales, payroll, books) still execute only in the local test stack.
+- Redis, socket.io, gunicorn, and always-on queue workers or the Frappe scheduler.
+- Docker, named volumes, and certificates mounted from `TLS_CERT_DIR`.
+- The local MariaDB 11.8 pin. The plan chooses the MySQL version.
+- A cutover of saratheedenim.com. That waits until Hasini asks, and until these business flows actually run on the temporary site.
+
+## Local tests
+
+`docker-compose.yml` is unchanged in role: it boots Frappe so `bench --site sarathee.localhost run-tests --app sarathee_erp` can run. That stack still has Redis because Frappe requires it. It is not what gets deployed.
+
+`docker-compose.production.yml` is removed. `deploy/nginx-https.sh` is not the production front door.
 
 ```bash
-./scripts/offhost-backup.sh
+cd hosting && npm test
 ```
+
+That checks the cron queue and the ping response without Hostinger.

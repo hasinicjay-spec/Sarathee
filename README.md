@@ -2,7 +2,7 @@
 
 Phase 1 runs ERPNext, Frappe, and Frappe HR in Docker and adds the `sarathee_erp` app. An assigned staff user signs in and receives fabric rolls. The receipt posts a real Purchase Receipt and a Landed Cost Voucher, so stock and the general ledger move together. A second submit with the same idempotency key returns the original document.
 
-This repository does not deploy to Hostinger or change https://saratheedenim.com. `docker-compose.production.yml` is the production shape, with secrets in the environment and HTTPS from mounted certificates. It has not been pointed at the live domain. Staging and production are not verified. See `docs/go-live.md`.
+Production for the current Hostinger Business plan is `hosting/`: Node.js 22, the plan's MySQL, and cron. `docker-compose.yml` is only the local Frappe test stack. https://saratheedenim.com stays on Shopify until Hasini asks for that cutover. See `docs/go-live.md`.
 
 ## Pinned versions
 
@@ -83,4 +83,4 @@ npm run build
 
 ## What is left for later
 
-See `docs/PROGRESS.md`. APIT stays in preview until Inland Revenue (Amendment) Act No. 11 of 2026 is checked against the December 2026 pay period. A live deploy is not in this slice. `TEXTIT_API_KEY` belongs in the server environment, not in git. A second Company can be added in ERPNext later. Intercompany postings are not implemented.
+See `docs/PROGRESS.md`. APIT stays in preview until Inland Revenue (Amendment) Act No. 11 of 2026 is checked against the December 2026 pay period. The Business-plan process is `hosting/`. `TEXTIT_API_KEY` belongs in the server environment, not in git. A second Company can be added in ERPNext later. Intercompany postings are not implemented.

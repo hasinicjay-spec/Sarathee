@@ -1,0 +1,34 @@
+import mysql from "mysql2/promise";
+
+import { createApp } from "./app.js";
+import { ensureJobs } from "./queue.js";
+
+const port = Number(process.env.PORT || 3000);
+const pool = mysql.createPool({
+	host: process.env.DB_HOST || "127.0.0.1",
+	port: Number(process.env.DB_PORT || 3306),
+	user: process.env.DB_USER,
+	password: process.env.DB_PASSWORD,
+	database: process.env.DB_NAME,
+	waitForConnections: true,
+	connectionLimit: 2,
+	charset: "utf8mb4",
+	enableKeepAlive: true,
+});
+
+async function query(sql, params = []) {
+	const [rows] = await pool.query(sql, params);
+	return rows;
+}
+
+const app = createApp({
+	query,
+	cronToken: process.env.CRON_TOKEN || "",
+	textitKey: process.env.TEXTIT_API_KEY || "",
+});
+
+app.listen(port, "0.0.0.0", () => {
+	ensureJobs(query).catch((error) => {
+		console.error(JSON.stringify({ event: "schema", code: error && error.code ? error.code : "unavailable" }));
+	});
+});
